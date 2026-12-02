@@ -33,6 +33,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 h1{font-weight:400;font-size:clamp(30px,5vw,60px);margin:0;letter-spacing:.14em;animation:jit 3.1s steps(1) infinite}
 h2{font-weight:400;font-size:clamp(16px,1.9vw,22px);margin:0 0 6px;letter-spacing:.2em;color:var(--amber)}
 .sub{color:var(--dim);font-size:15px;margin:8px 0 26px}
+.keys{color:var(--dim);font-size:13px;line-height:2;max-width:660px;margin:6px auto 22px}
+.keys b{color:var(--ink);font-weight:500}
 .blink{animation:bl 1.1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 @keyframes jit{0%,100%{transform:none}92%{transform:translateX(3px) skewX(4deg)}94%{transform:translateX(-5px)}96%{transform:none}}
@@ -213,10 +215,11 @@ button:hover,button:focus-visible{border-color:var(--amber);color:var(--amber)}
   <div class="panel">
     <h2>MISSION FILE: ODYSSEY 9</h2>
     <p>Launched March 26, 2011. Five crew. Destination: Callisto, second largest moon of Jupiter, to survey the surface and return.</p>
-    <p>On August 29, 2011 at 07:30 UTC the surface party reported figures standing on the ridgeline. They did not move while watched.</p>
+    <p>On August 29, 2011 at 07:30 UTC the surface party reported figures standing on the ridgeline.</p>
     <p>By 23:47 UTC all five helmet feeds had been lost. One crew member came home.</p>
     <p>The surface party rode escape pod EP-2 down. EP-2 has no ascent stage. Odyssey 9 did not hold station.</p>
     <p>Your objective is the only one that matters: reach Argus A-2, the unmanned ascent vehicle at the head of the valley, restart its reactor, climb aboard, and burn before its window closes.</p>
+    <p class="keys"><b>W A S D</b> move &nbsp; <b>MOUSE</b> look &nbsp; <b>SHIFT</b> run &nbsp; <b>SPACE</b> jump &nbsp; <b>C</b> crouch &nbsp; <b>E</b> hold to use &nbsp; <b>F</b> lamp &nbsp; <b>CLICK</b> fire &nbsp; <b>Q</b> ability &nbsp; <b>M</b> open mic</p>
     <div class="row"><button data-back>BACK</button></div>
   </div>
 </div>
@@ -243,6 +246,7 @@ button:hover,button:focus-visible{border-color:var(--amber);color:var(--amber)}
 
 <div class="screen" id="pause">
   <h2>FEED PAUSED</h2>
+  <p class="keys"><b>W A S D</b> move &nbsp; <b>MOUSE</b> look &nbsp; <b>SHIFT</b> run &nbsp; <b>SPACE</b> jump &nbsp; <b>C</b> crouch &nbsp; <b>E</b> hold to use &nbsp; <b>F</b> lamp &nbsp; <b>CLICK</b> fire &nbsp; <b>Q</b> ability &nbsp; <b>M</b> open mic</p>
   <div class="row"><button id="resumeBtn">RESUME</button><button data-back>MAIN MENU</button></div>
 </div>
 
@@ -6881,9 +6885,15 @@ const ASTRO = (() => {
         for (const [jr, r, flip] of [[jU, 0, 0], [jU + 1, NR - 1, 1]]) for (let c = 0; c < ci5.length - 1; c++) { const e0 = m.V[id[jr][ci5[c]]], e1 = m.V[id[jr][ci5[c + 1]]], mkE = e => vtx(b, e.p, { in: e.in, edge: e.edge, far: e.far, mir: e.mir, ao: .7 }), mkB = g => vtx(b, b.V[g].p, { in: 1, ao: .34, uv: drawn ? [.5, .5, TL.WHITE] : null, k: drawn ? wt * .3 : 1, flat: 1 });
           const A0 = mkE(e0), A1 = mkE(e1), B0 = mkB(grid[r][c]), B1 = mkB(grid[r][c + 1]); if ((sg > 0) !== !!flip) quad(b, A0, A1, B1, B0); else quad(b, A1, A0, B0, B1); }
         if (drawn) { // iris and pupil: a shallow dome on the ball, looking straight ahead
-          const n = 7, c0 = [ec[0], ec[1], ec[2] - eR - .0005], ring = (r, dz, k) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * TAU; o.push(vtx(b, [ec[0] + Math.cos(a) * r, ec[1] + Math.sin(a) * r, ec[2] - Math.sqrt(eR * eR - r * r) - dz], tone(k * (Math.sin(a) > .3 ? .7 : 1)))); } return o; };
+          const n = 7, c0 = [ec[0], ec[1], ec[2] - eR - .0005], ring = (r, dz, k) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * TAU; o.push(vtx(b, [ec[0] + Math.cos(a) * r, ec[1] + Math.sin(a) * r, ec[2] - Math.sqrt(eR * eR - r * r) - dz], tone(k * (Math.sin(a) > .3 ? .7 : Math.sin(a) < -.25 && Math.cos(a) > .1 ? 1.45 : 1)))); } return o; };   // the lid's shadow across the top of it; and low on the side away from the light, the iris lit through from behind, as a real one is
           const cv = vtx(b, c0, tone(.02)), r1 = ring(H.iris * .42, .0004, .03), r2 = ring(H.iris * .86, .0003, it), r3 = ring(H.iris * 1.08, .0001, wt * .55);
-          for (let i = 0; i < n; i++) { const k = (i + 1) % n; b.T.push(cv, r1[k], r1[i]); quad(b, r1[i], r1[k], r2[k], r2[i]); quad(b, r2[i], r2[k], r3[k], r3[i]); } } }
+          for (let i = 0; i < n; i++) { const k = (i + 1) % n; b.T.push(cv, r1[k], r1[i]); quad(b, r1[i], r1[k], r2[k], r2[i]); quad(b, r2[i], r2[k], r3[k], r3[i]); } }
+        /* The light in the eye. One small hard highlight on each ball, up and to the same side in both of them, and a fainter
+           one low on the far side. It is the oldest trick there is for making an eye that has been drawn look wet, and
+           looked out of: without it a face is a mask, however well the rest of it is made. */
+        { const zf = (x, y) => ec[2] - Math.sqrt(Math.max(1e-9, eR * eR - (x - ec[0]) * (x - ec[0]) - (y - ec[1]) * (y - ec[1]))) - .0007;
+          const hl = (ox, oy, rad, k) => { const cx = ec[0] + ox, cy = ec[1] + oy, c0 = vtx(b, [cx, cy, zf(cx, cy)], tone(k)), rg = []; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad; rg.push(vtx(b, [x, y, zf(x, y)], tone(k * .55))); } for (let i = 0; i < 6; i++) b.T.push(c0, rg[(i + 1) % 6], rg[i]); };
+          hl(-H.iris * .42, H.iris * .48, H.iris * .4, 8); hl(H.iris * .42, -H.iris * .44, H.iris * .18, 3); } }
       add(HEAD, finish(b, skin), K_PLAIN); }
     /* ---- the inside of the mouth: a black bag hung from the lips, and the teeth ---- */
     { const b = Mesh(), up = [], lo = []; for (let i = 0; i < NI; i++) { if (id[jm][i] === id[jm + 1][i]) continue; const p = m.V[id[jm][i]].p; if (Math.abs(p[0]) < H.slit + .004 && p[2] < -.04) { up.push(id[jm][i]); lo.push(id[jm + 1][i]); } }
@@ -11911,583 +11921,6 @@ const ARMS = (() => {
 })();
 
 
-/* BLANK: the uncut key.
-
-   A key blank, the featureless piece a locksmith starts from, standing upright at the height of a person. Its head is
-   the bow of the key with the hole punched through it where a face would be (a true hole: you see the corridor behind
-   it through its head, and a shot through the hole is a miss). Its body is the long uncut blade: a flat slab 3.4 to
-   4.6 cm thick with two milled grooves and the rib between them down the front face, one groove down the back, and no
-   teeth at all. Where a key has shoulders it has shoulders. Hanging from them are two long arms of flat spring steel,
-   never quite the same length, each ending in a lock-pick hook; pinned behind the tip of the blade are two legs of the
-   same strip that end in points, so it stands on the deck like a pair of dividers. Every joint is a rivet whose axis
-   runs through the plate, so the whole thing is flat, like a jointed paper figure cut from sheet metal: seen edge-on
-   it is a line. Stamped in relief on the bow are three digits (from the seed) and a small keyhole mark; no maker's name.
-   The front (the stamped face, the face with two grooves) is the side that faces `heading`.
-
-   It has not been cut yet. `cut` rises as it takes an impression of somebody, and real key cuts (flat-bottomed V
-   notches of different depths, freshly machined and bright) appear down one edge of the blade from the shoulder
-   toward the tip. At 1 it is a finished key.
-
-   It moves like stop-motion with frames missing: a pose is held for 1/6 to 1/8 s and then snaps to the next. Walking,
-   the whole key rocks from one point to the other and swings round it, the way you walk a wardrobe across a floor,
-   while the bow stays turned toward whatever it is looking at. Its arms do not swing.
-
-   Needs prims.js (V3, ik2, the batch layout, TL.METAL). No DOM, no clock, no Math.random: everything comes from the
-   seed and the sequence of calls.
-
-   BLANK.create(seed)               -> rig (plain data). The seed picks the bow (seed mod 6: round, clover, squared,
-                                    hexagonal, oval, arch-topped, so neighbouring seeds never share one), the hole
-                                    (round, slot, tall), every proportion, where the grooves run, which edge is the
-                                    one that gets cut, the bitting, the three digits stamped on the bow, and how it
-                                    holds itself (slouch, list, head tilt).
-   BLANK.update(rig, s, dt, groundY) s = { x, z, heading, speed, frozen, reach, cut [, look, stun, pose] }
-                                    x, z      world metres.        heading   0 faces -Z, positive turns toward +X.
-                                    speed     m/s it means to travel, 0 to about 5.
-                                    frozen    true: the rig does not change at all, whatever dt is and whatever else is
-                                              in s (position, reach, cut and look are all ignored until it is false).
-                                              On the call where frozen goes from false to true it snaps to s.x, s.z
-                                              and settles into one of seven held poses picked from (seed, how many
-                                              times it has frozen, reach), never the same one twice running.
-                                    reach     0..1. 0 arms hanging; about .5 both arms lifted wide; 1 both arms out
-                                              toward `look`, body leant in, bow tipped forward so the hole frames
-                                              whatever stands a metre in front of it.
-                                    cut       0..1 how much of an impression it has taken (see above).
-                                    look      world heading the bow should face; defaults to heading. Held poses are
-                                              composed relative to `look` (square to you, side-on to you...).
-                                    stun      > 0: knocked flat on the deck on its back, lying like a dropped key.
-                                              This is the one thing that happens even while frozen (you shoot it
-                                              while your lamp is on it): it topples backward as a rigid plank, smoothly,
-                                              in about half a second, and rings twice. It lies there for as long as
-                                              stun > 0 OR frozen is true, and is back on its points two held frames
-                                              after both are false: keep the lamp on it and it stays down.
-                                    pose      optional: force a held pose by index (see POSES) instead of the pick.
-                                    The first update() of a rig places it as pose() would.
-   BLANK.pose(rig, s, groundY)      place instantly in a held pose (or lying, if s.stun > 0); no time passes.
-   BLANK.emit(B, rig [, lod])       append world-space triangles for the current pose. lod 1 = the cheap far version.
-                                    The posed mesh is cached in world space, so a rig that has not changed costs one
-                                    typed-array copy.
-   BLANK.hit(rig, origin, dir)      ray test (origin [x,y,z], dir [x,y,z] of any length) -> null or { t, part }:
-                                    t = metres along the ray, part = 'bow' | 'blade' | 'limb'. The plates are padded
-                                    to 9 cm thick and the limbs to 4.5 cm so that it can be hit edge-on.
-   BLANK.DIM                        { height, radius, eye } at scale 1. height 2.0: no seed in any pose is taller
-                                    (they stand 1.85 to 1.975 m). radius .3: the plate and hanging arms of one standing
-                                    square; a raised arm reaches about .75 m out and at full reach the hooks are .95 m in
-                                    front of it. eye 1.67: the usual height of the centre of the hole (1.52 to 1.76 by
-                                    seed and pose; rig.eye is the exact world position).
-   BLANK.POSES                      names of the held poses, by index.
-
-   Read-only on the rig after update/pose: rig.poseId, rig.px, rig.pz (where it is DRAWN, which trails s.x, s.z by up
-   to one held frame while it moves), rig.yaw (drawn body heading), rig.eye (world position of the centre of the
-   hole), rig.height, rig.down (0 standing, 1 falling, 2 lying), rig.tris[lod] (triangles last emitted at that lod). */
-const BLANK = (() => {
-  const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, sqrt = Math.sqrt, abs = Math.abs, atan2 = Math.atan2, hypot = Math.hypot, mn = Math.min, mx = Math.max, pow = Math.pow;
-  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-  const mix = (a, b, t) => a + (b - a) * t;
-  const sstep = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-  const wrap = a => { a = (a + PI) % TAU; if (a < 0) a += TAU; return a - PI; };
-  const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-  const METAL = typeof TL !== 'undefined' ? TL.METAL : 3;
-  function mkrng(seed) { let a = Math.imul((seed | 0) ^ 0x2F6E2B1, 0x9E3779B1) ^ 0x68E31DA4; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  const hash = (a, b) => { let h = Math.imul((a | 0) ^ 0x51ED270B, 0x9E3779B1) ^ Math.imul((b | 0) + 0x7F4A7C15, 0x85EBCA6B); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
-
-  // 3x3 rotations stored by columns [X, Y, Z]. Character space: +X its right, +Y up, +Z its back (it faces -Z).
-  const yawM = a => { const c = cos(a), s = sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };       // heading: positive turns it toward +X
-  const rollM = a => { const c = cos(a), s = sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; };      // positive leans the top toward its right
-  const pitchM = a => { const c = cos(a), s = sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };     // positive leans the top forward
-  const mmul = (a, b) => { const o = new Array(9); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o[c * 3 + r] = a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2]; return o; };
-  const mv = (m, x, y, z) => [m[0] * x + m[3] * y + m[6] * z, m[1] * x + m[4] * y + m[7] * z, m[2] * x + m[5] * y + m[8] * z];
-  // frame whose Y axis is y (unit) and whose Z axis is as near to zr as it can be
-  function frameYZ(y, zr) { const d = zr[0] * y[0] + zr[1] * y[1] + zr[2] * y[2]; let z = [zr[0] - y[0] * d, zr[1] - y[1] * d, zr[2] - y[2] * d]; const l = hypot(z[0], z[1], z[2]);
-    if (l < 1e-6) { const p = abs(y[1]) < .9 ? [0, 1, 0] : [1, 0, 0], e = p[0] * y[0] + p[1] * y[1] + p[2] * y[2]; z = [p[0] - y[0] * e, p[1] - y[1] * e, p[2] - y[2] * e]; const k = hypot(z[0], z[1], z[2]); z = [z[0] / k, z[1] / k, z[2] / k]; } else z = [z[0] / l, z[1] / l, z[2] / l];
-    return [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0], y[0], y[1], y[2], z[0], z[1], z[2]]; }
-
-  // bones
-  const BLADE = 0, BOW = 1, UAL = 2, FAL = 3, UAR = 4, FAR = 5, THL = 6, SHL = 7, THR = 8, SHR = 9, NB = 10;
-  const POSES = ['square', 'head cocked', 'leaning on one leg', 'one limb half raised', 'side-on', 'both limbs out', 'turned away, head toward you'];
-  // tone (multiplies TL.METAL, which is a mid grey)
-  const SH = { FACE: 1.16, BORD: 1.5, PANEL: .96, STEP: .15, CHAM: 2.2, RIM: .7, HOLEW: .3, HOLEC: 1.9, GRV_F: .17, GRV_W: .42, GRV_R: .3, CUT: 2.0, EDGE: .8, LIMB: 1.0, LIMB_E: 1.55, RIVET: 1.8, DIG: 2.2, DIG_S: .15 };
-  const STRIP_T = .014, GAP = .003;
-
-  /* ------------------------------------------------------------------ dimensions, from the seed
-     Key space: the thing standing straight at the origin. x toward its right, y up from the deck, z toward its back. */
-  const SHAPES = ['arch', 'round', 'clover', 'squared', 'hex', 'oval'];
-  function polyR(P) { const n = P.length; return t => { const dx = cos(t), dy = sin(t); let best = 1e9; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], ex = b[0] - a[0], ey = b[1] - a[1], den = dx * ey - dy * ex; if (abs(den) < 1e-12) continue; const u = (a[0] * ey - a[1] * ex) / den, v = (a[0] * dy - a[1] * dx) / den; if (u > 0 && v >= -1e-9 && v <= 1 + 1e-9 && u < best) best = u; } return best; }; }
-  function dims(seed) {
-    const r = mkrng(seed), rr = (a, b) => a + (b - a) * r(), g = { seed };
-    g.T = rr(.034, .046); g.ch = .0065; g.w = rr(.2, .232); g.side = r() < .5 ? -1 : 1;
-    // legs: a pair of dividers pinned behind the tip of the blade
-    g.thigh = rr(.335, .375); g.shin = rr(.365, .405); g.hipX = .05; g.footX = rr(.17, .21);
-    const LL = g.thigh + g.shin; g.hipY = sqrt(pow(LL * .955, 2) - pow(g.footX - g.hipX, 2));
-    g.yEnd = g.hipY - rr(.2, .26);
-    let Lb = rr(.76, .88);
-    g.shH = rr(.07, .09); g.nl = rr(.04, .058); g.nw = rr(.14, .165);
-    // bow
-    g.shape = SHAPES[((seed % 6) + 6) % 6]; g.corners = [];
-    let S;
-    if (g.shape === 'round') { const a = rr(.255, .285); S = () => a; }
-    else if (g.shape === 'oval') { const a = rr(.275, .3), b = a * rr(.78, .86); S = t => a * b / hypot(b * cos(t), a * sin(t)); }
-    else if (g.shape === 'squared') { const a = rr(.245, .27), b = a * rr(.9, 1.0), n = rr(3.6, 5.5); S = t => pow(pow(abs(cos(t)) / a, n) + pow(abs(sin(t)) / b, n), -1 / n); }
-    else if (g.shape === 'arch') { const a = rr(.25, .275), b = a * rr(.98, 1.08), b2 = a * rr(.8, .9); S = t => sin(t) >= 0 ? a * b / hypot(b * cos(t), a * sin(t)) : pow(pow(abs(cos(t)) / a, 5) + pow(abs(sin(t)) / b2, 5), -1 / 5); }
-    else if (g.shape === 'clover') { const R = rr(.228, .245), k = rr(.2, .25); S = t => R * (1 + k * cos(3 * (t - PI / 2))); }
-    else { const a = rr(.275, .3), b = a * rr(.76, .84), q = rr(.5, .6), P = [[a, 0], [a * q, b], [-a * q, b], [-a, 0], [-a * q, -b], [a * q, -b]]; S = polyR(P); g.corners = P.map(p => atan2(p[1], p[0])); }
-    let top = 0, hwid = 0; for (let i = 0; i <= 360; i++) { const t = i / 360 * TAU, q = S(t); top = mx(top, q * sin(t)); hwid = mx(hwid, q * cos(t)); }
-    const bot = S(-PI / 2), stub = rr(.012, .024), rest = g.yEnd + g.shH + g.nl + stub + bot + top;
-    Lb = clamp(Lb, 1.85 - rest, 1.975 - rest);
-    g.ySb = g.yEnd + Lb; g.ySt = g.ySb + g.shH; g.yCut = g.ySt + g.nl; g.cy = g.yCut + stub + bot; g.H = g.cy + top; g.bowHW = hwid; g.neckY = (g.yCut + g.ySt) / 2;
-    // the hole
-    const hk = r(); let HR; g.hy = g.cy + (g.shape === 'arch' ? rr(.01, .035) : g.shape === 'clover' ? rr(.0, .02) : rr(.0, .03));
-    if (hk < .5) { const a = rr(.105, .125); HR = () => a; g.hole = 'round'; }
-    else if (hk < .78) { const a = rr(.125, .15), b = a * rr(.52, .64); HR = t => pow(pow(abs(cos(t)) / a, 3) + pow(abs(sin(t)) / b, 3), -1 / 3); g.hole = 'slot'; }
-    else { const a = rr(.088, .1), b = a * rr(.125, .14) * 10; HR = t => a * b / hypot(b * cos(t), a * sin(t)); g.hole = 'tall'; }
-    let k = 1; for (let i = 0; i < 90; i++) { const t = i / 90 * TAU, q = S(t), ox = q * cos(t), oy = g.cy + q * sin(t) - g.hy, d = hypot(ox, oy), th = atan2(oy, ox); k = mn(k, (d - .088) / HR(th)); }
-    k = clamp(k, .55, 1);
-    // polar tables: the outline about the bow centre and the hole about its own centre (64 samples each)
-    g.bowTab = new Float32Array(64); g.holeTab = new Float32Array(64); for (let i = 0; i < 64; i++) { const t = i / 64 * TAU; g.bowTab[i] = S(t); g.holeTab[i] = HR(t) * k; }
-    g.S = S; g.HR = t => HR(t) * k;
-    // shoulders (the stops of the key) and arms
-    g.sR = g.w / 2 + rr(.1, .128); g.sL = g.w / 2 + rr(.1, .128); g.dR = rr(.022, .04); g.dL = rr(.022, .04);
-    g.shXL = g.sL - .032; g.shXR = g.sR - .032; g.shY = g.ySb + g.shH * .5 - .004;
-    g.armU = rr(.47, .53); { const f = rr(.5, .56), k = rr(.045, .085) * (r() < .5 ? -1 : 1); g.armF = [f * (1 - k), f * (1 + k)]; }
-    g.zA = -g.T / 2 - GAP - STRIP_T / 2; g.zL = g.T / 2 + GAP + STRIP_T / 2;
-    // grooves: the front one, and another at a different place on the back
-    const w = g.w; { const a0 = w * rr(.13, .18), a1 = a0 + w * rr(.13, .17), b0 = a1 + w * rr(.045, .07), b1 = b0 + w * rr(.06, .085); g.gF = [[a0, a1, 1], [b0, b1, .62]]; g.g1 = b1; }
-    g.h0 = w * rr(.24, .32); g.h1 = g.h0 + w * rr(.14, .19); g.gB = [[g.h0, g.h1, 1]];
-    g.gd = mn(.011, g.T * .27); g.gs = g.gd * .6; g.ramp = rr(.04, .06);
-    // tip
-    g.bt1 = w * rr(.06, .09); g.bt2 = mx(w * .56, mx(g.g1, g.h1) + .014); g.yTb = g.yEnd + rr(.035, .055); g.yTs = g.yEnd + (w - g.bt2) * rr(.9, 1.25);
-    // the bitting it will end up with
-    const zt = g.ySb - .078, zb0 = g.yTs + .1, n = clamp(Math.round((zt - zb0) / .135) + 1, 4, 7), sp = (zt - zb0) / (n - 1);
-    g.cutF = sp * .2; const dmax = g.dmax = mn(w * .42, sp * .58, w - mx(g.g1, g.h1) - .012);
-    const LV = [.22, .38, .52, .68, .84, 1]; g.cuts = []; let pv = -1;
-    for (let i = 0; i < n; i++) { let l = (r() * 6) | 0; if (l === pv) l = (l + 2 + ((r() * 3) | 0)) % 6; pv = l; g.cuts.push({ y: zt - i * sp, d: dmax * LV[l] }); }
-    g.cuts[(r() * n) | 0].d = dmax; { const j = (r() * n) | 0; if (g.cuts[j].d < dmax) g.cuts[j].d = dmax * .22; }
-    // how it holds itself
-    g.slouch = rr(.0, .045); g.rollBias = rr(-.025, .025); g.headBias = (r() < .5 ? -1 : 1) * rr(.015, .06); g.a0 = rr(.06, .1); g.lead = r() < .5 ? -1 : 1;
-    g.digits = String(100 + ((Math.imul(seed | 0, 2654435761) >>> 8) % 900));
-    return g;
-  }
-
-  /* ------------------------------------------------------------------ mesh building (once per rig) */
-  // TL.METAL is a noisy grey with a dark grid line every 32 px, so every uv stays inside one cell of that grid. Across
-  // the plate u runs through 12 texels and v through 4: long faint streaks down the metal, like drawn sheet.
-  const UV = [0, 0];
-  const uvKey = (x, y) => { UV[0] = (35.5 + 25 * clamp(x / .56 + .5, 0, 1)) / 256; UV[1] = (36 + 8 * clamp(y / 2.05, 0, 1)) / 256; };
-  const uvLimb = (x, y) => { UV[0] = (100 + 6 * clamp(x / .05 + .5, 0, 1)) / 256; UV[1] = (37 + 22 * clamp(-y / .62, 0, 1)) / 256; };
-  // a mesh under construction: 12 floats a vertex in the prims.js layout; slot 11 carries the skin weight until emit.
-  // nz > 0 drifts the tone smoothly over the plate (value noise on a 21 x 27 cm lattice) instead of stepping per facet.
-  function Mesh(uv, nz, seed) { const m = { d: new Float32Array(1024 * 12), n: 0, uv, nz: nz || 0, tab: null };
-    if (nz) { const r = mkrng((seed | 0) * 31 + 9); m.tab = new Float32Array(256); for (let i = 0; i < 256; i++) m.tab[i] = r(); } return m; }
-  function vnoise(T, x, y) { x = x / .21 + 40; y = y / .27 + 40; const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-    const a = T[(i & 15) + (j & 15) * 16], b = T[((i + 1) & 15) + (j & 15) * 16], c = T[(i & 15) + ((j + 1) & 15) * 16], d = T[((i + 1) & 15) + ((j + 1) & 15) * 16];
-    return mix(mix(a, b, ux), mix(c, d, ux), uy); }
-  function put(m, p, n, sh) {
-    let d = m.d, o = m.n * 12; if (o + 12 > d.length) { d = new Float32Array(d.length * 2); d.set(m.d); m.d = d; }
-    m.uv(p[0], p[1]); if (m.nz) sh *= 1 + m.nz * (vnoise(m.tab, p[0], p[1]) - .5) * 2;
-    d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = UV[0]; d[o + 4] = UV[1]; d[o + 5] = METAL; d[o + 6] = n[0]; d[o + 7] = n[1]; d[o + 8] = n[2]; d[o + 9] = sh; d[o + 10] = 0; d[o + 11] = p[3] || 0; m.n++;
-  }
-  function T3(m, A, B, C, sh, hint, ns) {
-    const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
-    let n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const l = hypot(n[0], n[1], n[2]); if (l < 1e-11) return;
-    n = [n[0] / l, n[1] / l, n[2] / l]; if (hint && n[0] * hint[0] + n[1] * hint[1] + n[2] * hint[2] < 0) n = [-n[0], -n[1], -n[2]];
-    put(m, A, ns ? ns[0] : n, sh); put(m, B, ns ? ns[1] : n, sh); put(m, C, ns ? ns[2] : n, sh);
-  }
-  function Q4(m, A, B, C, D, sh, hint, ns) { T3(m, A, B, C, sh, hint, ns && [ns[0], ns[1], ns[2]]); T3(m, A, C, D, sh, hint, ns && [ns[0], ns[2], ns[3]]); }
-
-  // the bow: outline and hole sampled at the same N directions, so every surface is a strip between two loops
-  function bow(m, g, N, sc, full) {
-    const T2 = g.T / 2, c = full ? g.ch : 0, cy = g.cy, yC = g.yCut, hw = g.nw / 2, dy = cy - yC, S = g.S, D = TAU / N;
-    const th = []; for (let i = 0; i < N; i++) th.push(-PI / 2 + i * D);
-    const dc = atan2(hw, dy); let lo = dc, hi = PI / 2; for (let k = 0; k < 40; k++) { const md = (lo + hi) / 2; if (S(-PI / 2 + md) < hw / sin(md)) lo = md; else hi = md; }
-    const dj = (lo + hi) / 2, ic = mx(1, Math.round(dc / D)), ij = mx(ic + 1, Math.round(dj / D));
-    th[ic] = -PI / 2 + dc; th[N - ic] = -PI / 2 - dc + TAU; th[ij] = -PI / 2 + dj; th[N - ij] = -PI / 2 - dj + TAU;
-    for (const a0 of g.corners) { const a = a0 < -PI / 2 ? a0 + TAU : a0, i = Math.round((a + PI / 2) / D) % N; if (i > ij && i < N - ij) th[i] = a; }
-    const O = [], cut = [], HP = [], HD = [];
-    for (let i = 0; i < N; i++) { const t = th[i], s = sin(t), co = cos(t); let R = S(t); if (s < 0) R = mn(mx(R, hw / mx(abs(co), 1e-9)), dy / -s);
-      const p = [i === 0 ? 0 : R * co, cy + R * s]; O.push(p); cut.push(abs(p[1] - yC) < 1e-7);
-      const rh = g.HR(t); HD.push([co, s]); HP.push([rh * co, g.hy + rh * s]); }
-    const NR = []; for (let i = 0; i < N; i++) { const a = O[(i + N - 1) % N], b = O[(i + 1) % N]; let nx = b[1] - a[1], ny = a[0] - b[0]; const l = hypot(nx, ny) || 1; NR.push([nx / l, ny / l]); }
-    const isCor = i => cut[i] && abs(abs(O[i][0]) - hw) < 1e-6;
-    const ins = (i, k, z) => { const p = O[i]; if (cut[i]) return [p[0] - (isCor(i) ? (p[0] < 0 ? -k : k) : 0), p[1] + mx(0, k - c), z]; return [p[0] - NR[i][0] * k, p[1] - NR[i][1] * k, z]; };
-    const zf = -T2, zb = T2, hc = full ? .007 : 0, bord = g.bord = .017, stp = .005, sink = full ? .0048 : 0;
-    const A = [], Ab = [], Bf = [], Bb = [], Cf = [], Df = [], Ef = [], Ff = [], Eb = [], Fb = [];
-    for (let i = 0; i < N; i++) { const inner = cut[i] && !isCor(i), p = O[i], h = HP[i], d = HD[i];
-      A.push([p[0], p[1], inner ? zf : zf + c]); Ab.push([p[0], p[1], inner ? zb : zb - c]); Bf.push(ins(i, c, zf)); Bb.push(ins(i, c, zb));
-      Cf.push(ins(i, c + bord, zf)); Df.push(ins(i, c + bord + stp, zf + sink));
-      Ef.push([h[0] + d[0] * hc, h[1] + d[1] * hc, zf + sink]); Ff.push([h[0], h[1], zf + sink + hc]); Eb.push([h[0] + d[0] * hc, h[1] + d[1] * hc, zb]); Fb.push([h[0], h[1], zb - hc]); }
-    const F = [0, 0, -1], Bk = [0, 0, 1];
-    for (let i = 0; i < N; i++) { const j = (i + 1) % N, sk = cut[i] && cut[j];
-      const ni = [NR[i][0], NR[i][1], 0], nj = [NR[j][0], NR[j][1], 0], hi_ = [-HD[i][0], -HD[i][1], 0], hj = [-HD[j][0], -HD[j][1], 0];
-      if (!sk) { Q4(m, A[i], A[j], Ab[j], Ab[i], sc(SH.RIM, .16), null, [ni, nj, nj, ni]);
-        if (full) { const fi = [ni[0] * .7, ni[1] * .7, -.7], fj = [nj[0] * .7, nj[1] * .7, -.7], bi = [ni[0] * .7, ni[1] * .7, .7], bj = [nj[0] * .7, nj[1] * .7, .7];
-          Q4(m, A[i], A[j], Bf[j], Bf[i], SH.CHAM, null, [fi, fj, fj, fi]); Q4(m, Ab[i], Ab[j], Bb[j], Bb[i], SH.CHAM, null, [bi, bj, bj, bi]); } }
-      if (full) { Q4(m, Bf[i], Bf[j], Cf[j], Cf[i], SH.BORD, F); Q4(m, Cf[i], Cf[j], Df[j], Df[i], SH.STEP, F); Q4(m, Df[i], Df[j], Ef[j], Ef[i], SH.PANEL, F);
-        Q4(m, Ef[i], Ef[j], Ff[j], Ff[i], SH.HOLEC, null, [[hi_[0] * .7, hi_[1] * .7, -.7], [hj[0] * .7, hj[1] * .7, -.7], [hj[0] * .7, hj[1] * .7, -.7], [hi_[0] * .7, hi_[1] * .7, -.7]]);
-        Q4(m, Eb[i], Eb[j], Fb[j], Fb[i], SH.HOLEC, null, [[hi_[0] * .7, hi_[1] * .7, .7], [hj[0] * .7, hj[1] * .7, .7], [hj[0] * .7, hj[1] * .7, .7], [hi_[0] * .7, hi_[1] * .7, .7]]); }
-      else Q4(m, Bf[i], Bf[j], Ef[j], Ef[i], SH.FACE, F);
-      Q4(m, Bb[i], Bb[j], Eb[j], Eb[i], SH.FACE, Bk);
-      Q4(m, Ff[i], Ff[j], Fb[j], Fb[i], sc(SH.HOLEW, .2), null, [hi_, hj, hj, hi_]); }
-    return { panelBot: Df[0][1], holeBot: Ef[0][1], holeTop: Ef[N / 2 | 0][1], panelTop: Df[N / 2 | 0][1], zPanel: zf + sink, zTop: zf + .0004 };
-  }
-  // three digits struck in relief on the sunk panel of the bow, standing back up to the level of its border
-  const DIGS = ['0,0 2,0 2,4 0,4 0,0', '.3,3.1 1.1,4 1.1,0', '0,4 2,4 2,2.1 0,1.9 0,0 2,0', '0,4 2,4 2,0 0,0|.5,2 2,2', '0,4 0,1.7 2,1.7|1.5,4 1.5,0', '2,4 0,4 0,2.1 2,2.1 2,0 0,0', '2,4 0,4 0,0 2,0 2,2 0,2', '0,4 2,4 .8,0', '0,0 2,0 2,4 0,4 0,0|0,2 2,2', '2,2 0,2 0,4 2,4 2,0 0,0']
-    .map(s => s.split('|').map(pl => pl.split(' ').map(p => p.split(',').map(Number))));
-  function digits(m, g, info) {
-    let lo = info.panelBot + .009, hi = info.holeBot - .009; if (hi - lo < .03) { lo = info.holeTop + .009; hi = info.panelTop - .009; } if (hi - lo < .026) return;
-    const h = mn(.052, hi - lo), yb = (lo + hi) / 2 - h / 2, wd = h * .5, gap = h * .3, W = 3 * wd + 2 * gap, a = h * .075, b = a + .0045, zT = info.zTop, zP = info.zPanel;
-    for (let k = 0; k < 3; k++) { const v0 = -W / 2 + k * (wd + gap);
-      for (const pl of DIGS[+g.digits[k]]) for (let i = 0; i < pl.length - 1; i++) {
-        let px = -(v0 + pl[i][0] / 2 * wd), py = yb + pl[i][1] / 4 * h, qx = -(v0 + pl[i + 1][0] / 2 * wd), qy = yb + pl[i + 1][1] / 4 * h;
-        let tx = qx - px, ty = qy - py; const l = hypot(tx, ty); tx /= l; ty /= l; const nx = -ty, ny = tx; px -= tx * a; py -= ty * a; qx += tx * a; qy += ty * a;
-        const P1 = [px + nx * a, py + ny * a, zT], P2 = [px - nx * a, py - ny * a, zT], Q1 = [qx + nx * a, qy + ny * a, zT], Q2 = [qx - nx * a, qy - ny * a, zT];
-        Q4(m, P1, Q1, Q2, P2, SH.DIG, [0, 0, -1]);
-        Q4(m, P1, Q1, [qx + nx * b, qy + ny * b, zP], [px + nx * b, py + ny * b, zP], SH.DIG_S, [nx, ny, -.6]);
-        Q4(m, P2, Q2, [qx - nx * b, qy - ny * b, zP], [px - nx * b, py - ny * b, zP], SH.DIG_S, [-nx, -ny, -.6]); } }
-  }
-  // the maker's mark: a small keyhole in relief above the hole (invented; nobody's trade mark)
-  function glyph(m, g, info) {
-    const lo = info.holeTop + .012, hi = info.panelTop - .012; if (hi - lo < .03) return;
-    const h = mn(.058, hi - lo), yc = (lo + hi) / 2, R = h * .3, cyy = yc + h * .5 - R, zT = info.zTop, zP = info.zPanel, P = [];
-    for (let i = 0; i <= 6; i++) { const a = -.62 + i / 6 * (PI + 1.24); P.push([R * cos(a), cyy + R * sin(a)]); }
-    P.push([-R * .86, yc - h * .5], [R * .86, yc - h * .5]);
-    const n = P.length, o = (p, z, k) => [p[0] * k, cyy + (p[1] - cyy) * k - (k - 1) * .0, z], cen = [0, cyy - R * .2, zT];
-    for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; T3(m, cen, o(a, zT, 1), o(b, zT, 1), SH.DIG, [0, 0, -1]);
-      const ex = b[0] - a[0], ey = b[1] - a[1], l = hypot(ex, ey) || 1, nx = ey / l, ny = -ex / l, sgn = nx * (a[0] + b[0]) + ny * (a[1] + b[1] - 2 * cyy + R * .4) < 0 ? -1 : 1, k = .0045;
-      Q4(m, [a[0], a[1], zT], [b[0], b[1], zT], [b[0] + nx * sgn * k, b[1] + ny * sgn * k, zP], [a[0] + nx * sgn * k, a[1] + ny * sgn * k, zP], SH.DIG_S, [nx * sgn, ny * sgn, -.6]); }
-    // the slot of the keyhole, sunk dark into the boss
-    const sw = R * .34, z1 = zT - .0008; Q4(m, [-sw, cyy + R * .45, z1], [sw, cyy + R * .45, z1], [sw * .8, yc - h * .5 + R * .5, z1], [-sw * .8, yc - h * .5 + R * .5, z1], .12, [0, 0, -1]);
-  }
-  // the neck: the only part that deforms. Each vertex carries how much of it follows the bow (slot 11).
-  function neck(m, g, segs, full) {
-    const T2 = g.T / 2, c = full ? g.ch : 0, hw = g.nw / 2;
-    const ring = k => { const t = k / segs, y = mix(g.yCut, g.ySt, t), w = 1 - sstep(0, 1, t), h = hw;
-      return [[-h + c, y, -T2, w], [h - c, y, -T2, w], [h, y, -T2 + c, w], [h, y, T2 - c, w], [h - c, y, T2, w], [-h + c, y, T2, w], [-h, y, T2 - c, w], [-h, y, -T2 + c, w]]; };
-    for (let k = 0; k < segs; k++) { const a = ring(k), b = ring(k + 1);
-      for (let e = 0; e < 8; e++) { const f = (e + 1) % 8; Q4(m, a[e], a[f], b[f], b[e], e & 1 ? SH.CHAM : e === 0 || e === 4 ? SH.FACE : SH.RIM, [(a[e][0] + a[f][0]) / 2, 0, (a[e][2] + a[f][2]) / 2]); } }
-  }
-  // the shoulders: the stops of the key, square underneath and sloped up to the neck
-  function shoulder(m, g, sc, full) {
-    const T2 = g.T / 2, c = full ? g.ch : 0, hw = g.nw / 2, yB = g.ySb, yT = g.ySt, w2 = g.w / 2;
-    const side = (sg, s, d) => {       // sg = +1 right, -1 left. Returns the two inset corners of the face on this side.
-      const V1 = [sg * s, yB], V2 = [sg * s, yT - d], V3_ = [sg * hw, yT];
-      let ux = V3_[0] - V2[0], uy = V3_[1] - V2[1]; const l = hypot(ux, uy); ux /= l; uy /= l; const nx = -uy * sg, ny = ux * sg;      // inward normal of the slope
-      const I1 = [sg * (s - c), yB], I2 = [sg * (s - c), V2[1] + (ny ? (c - (I1[0] - V2[0]) * nx) / ny : 0)], I3 = [sg * (hw - c), yT];
-      for (const f of [-1, 1]) { const z = f * T2, zc = f * (T2 - c), o = (p, zz) => [p[0], p[1], zz];
-        if (c) { Q4(m, o(V1, zc), o(V2, zc), o(I2, z), o(I1, z), SH.CHAM, [sg * .7, 0, f * .7]); Q4(m, o(V2, zc), o(V3_, zc), o(I3, z), o(I2, z), SH.CHAM, [sg * .5, .5, f * .7]); } }
-      Q4(m, [V1[0], V1[1], -T2 + c], [V2[0], V2[1], -T2 + c], [V2[0], V2[1], T2 - c], [V1[0], V1[1], T2 - c], sc(SH.RIM, .1), [sg, 0, 0]);
-      Q4(m, [V2[0], V2[1], -T2 + c], [V3_[0], V3_[1], -T2 + c], [V3_[0], V3_[1], T2 - c], [V2[0], V2[1], T2 - c], sc(SH.RIM * 1.25, .1), [sg * .5, 1, 0]);
-      Q4(m, [sg * w2, yB, -T2], [sg * (s - c * .5), yB, -T2], [sg * (s - c * .5), yB, T2], [sg * w2, yB, T2], SH.RIM * .6, [0, -1, 0]);     // the stop itself
-      return [I1, I2, I3];
-    };
-    const Rr = side(1, g.sR, g.dR), L = side(-1, g.sL, g.dL), P = [L[0], Rr[0], Rr[1], Rr[2], L[2], L[1]];
-    for (const f of [-1, 1]) { const z = f * T2, o = p => [p[0], p[1], z], s = sc(SH.FACE, .08); for (let i = 1; i < 5; i++) T3(m, o(P[0]), o(P[i]), o(P[i + 1]), s, [0, 0, f]); }
-  }
-  // the blade, all but the land along the edge that gets cut
-  function blade(m, g, sc, full) {
-    const T2 = g.T / 2, c = full ? g.ch : 0, w = g.w, X = b => g.side * (b - w / 2), yS = g.ySb, yTb = g.yTb, yE = g.yEnd, b1 = g.bt1, sg = g.side;
-    for (const f of [-1, 1]) { const z = f * T2, zc = f * (T2 - c), hint = [0, 0, f], GR = f < 0 ? g.gF : g.gB, y0 = yS - .012, y1 = y0 - g.ramp;
-      if (c) { Q4(m, [X(0), yS, zc], [X(c), yS, z], [X(c), yTb, z], [X(0), yTb, zc], SH.CHAM, [-sg * .7, 0, f * .7]); Q4(m, [X(0), yTb, zc], [X(c), yTb, z], [X(b1 + c), yE, z], [X(b1), yE, zc], SH.CHAM, [-sg * .7, 0, f * .7]); }
-      // the land between the back edge and the first groove, which carries the short bevel of the tip
-      Q4(m, [X(c), yS, z], [X(GR[0][0]), yS, z], [X(GR[0][0]), yTb, z], [X(c), yTb, z], SH.FACE, hint);
-      Q4(m, [X(c), yTb, z], [X(GR[0][0]), yTb, z], [X(GR[0][0]), yE, z], [X(b1 + c), yE, z], SH.FACE, hint);
-      for (let k = 0; k < GR.length; k++) { const G0 = GR[k][0], G1 = GR[k][1], dep = g.gd * GR[k][2], zg = f * (T2 - dep), gs = dep * .6;
-        if (k) Q4(m, [X(GR[k - 1][1]), yS, z], [X(G0), yS, z], [X(G0), yE, z], [X(GR[k - 1][1]), yE, z], SH.BORD * .96, hint);           // the rib between two grooves
-        if (full) {
-          Q4(m, [X(G0), yS, z], [X(G1), yS, z], [X(G1), y0, z], [X(G0), y0, z], SH.FACE, hint);
-          Q4(m, [X(G0 + gs), y0, z], [X(G1 - gs), y0, z], [X(G1 - gs), y1, zg], [X(G0 + gs), y1, zg], SH.GRV_R, hint);          // where the cutter ran out
-          Q4(m, [X(G0), y0, z], [X(G0 + gs), y0, z], [X(G0 + gs), y1, zg], [X(G0), y1, z], SH.GRV_W, hint);
-          Q4(m, [X(G1), y0, z], [X(G1 - gs), y0, z], [X(G1 - gs), y1, zg], [X(G1), y1, z], SH.GRV_W, hint);
-          Q4(m, [X(G0), y1, z], [X(G0 + gs), y1, zg], [X(G0 + gs), yE, zg], [X(G0), yE, z], SH.GRV_W, hint);
-          Q4(m, [X(G0 + gs), y1, zg], [X(G1 - gs), y1, zg], [X(G1 - gs), yE, zg], [X(G0 + gs), yE, zg], SH.GRV_F, hint);
-          Q4(m, [X(G1 - gs), y1, zg], [X(G1), y1, z], [X(G1), yE, z], [X(G1 - gs), yE, zg], SH.GRV_W * 1.6, hint); }
-        else Q4(m, [X(G0), yS, z], [X(G1), yS, z], [X(G1), yE, z], [X(G0), yE, z], SH.GRV_F * 1.5, hint); } }
-    Q4(m, [X(0), yS, -T2 + c], [X(0), yS, T2 - c], [X(0), yTb, T2 - c], [X(0), yTb, -T2 + c], sc(SH.RIM, .1), [-sg, 0, 0]);
-    Q4(m, [X(0), yTb, -T2 + c], [X(0), yTb, T2 - c], [X(b1), yE, T2 - c], [X(b1), yE, -T2 + c], SH.RIM, [-sg, -.5, 0]);
-    Q4(m, [X(b1), yE, -T2], [X(g.bt2), yE, -T2], [X(g.bt2), yE, T2], [X(b1), yE, T2], SH.RIM * .8, [0, -1, 0]);
-  }
-  // the land along the cut edge, rebuilt whenever `cut` changes: two face strips and the edge wall between them
-  const ease = t => t * t * (3 - 2 * t);
-  function cutStrip(rig, cut) {
-    const g = rig.g, n = g.cuts.length, f = g.cutF, cc = clamp(cut, 0, 1) * n, w = g.w, T2 = g.T / 2, sg = g.side, X = b => sg * (b - w / 2);
-    const d = [], A = [], Dn = []; for (let i = 0; i < n; i++) { d.push(g.cuts[i].d * ease(clamp(cc - i, 0, 1))); A.push([0, g.cuts[i].y + f + d[i]]); Dn.push([0, g.cuts[i].y - f - d[i]]); }
-    for (let i = 0; i < n - 1; i++) if (Dn[i][1] < A[i + 1][1]) { const ci = g.cuts[i].y, cj = g.cuts[i + 1].y, y = clamp((ci + cj) / 2 + (d[i + 1] - d[i]) / 2, cj + f, ci - f), dep = mx(0, d[i] - (ci - f - y)); Dn[i] = A[i + 1] = [dep, y]; }
-    if (A[0][1] > g.ySb) A[0] = [mn(d[0], A[0][1] - g.ySb), g.ySb];                                                  // a deep first cut runs out under the shoulder stop
-    if (Dn[n - 1][1] < g.yTs) Dn[n - 1] = [mn(d[n - 1], g.yTs - Dn[n - 1][1]), g.yTs];                                // and a deep last one into the tip
-    const P = [[0, g.ySb]]; for (let i = 0; i < n; i++) P.push(A[i], [d[i], g.cuts[i].y + f], [d[i], g.cuts[i].y - f], Dn[i]); P.push([0, g.yTs], [w - g.bt2, g.yEnd]);
-    const D = rig.cutD; let o = 0;
-    const v = (x, y, z, nx, ny, nz, sh) => { uvKey(x, y); D[o] = x; D[o + 1] = y; D[o + 2] = z; D[o + 3] = UV[0]; D[o + 4] = UV[1]; D[o + 5] = METAL; D[o + 6] = nx; D[o + 7] = ny; D[o + 8] = nz; D[o + 9] = sh; D[o + 10] = 0; D[o + 11] = 0; o += 12; };
-    const q = (ax, ay, az, bx, by, bz, cx, cy_, cz, dx, dy, dz, nx, ny, nz, sh) => { v(ax, ay, az, nx, ny, nz, sh); v(bx, by, bz, nx, ny, nz, sh); v(cx, cy_, cz, nx, ny, nz, sh); v(ax, ay, az, nx, ny, nz, sh); v(cx, cy_, cz, nx, ny, nz, sh); v(dx, dy, dz, nx, ny, nz, sh); };
-    const xg = X(g.g1), xh = X(g.h1), sf = rig.cutSh;
-    for (let k = 0; k < P.length - 1; k++) { const a = P[k], b = P[k + 1]; if (abs(a[0] - b[0]) + abs(a[1] - b[1]) < 1e-7) continue;
-      const xa = X(w - a[0]), xb = X(w - b[0]), fresh = k > 0 && k < P.length - 3 && (a[0] > 1e-5 || b[0] > 1e-5);
-      q(xg, a[1], -T2, xa, a[1], -T2, xb, b[1], -T2, xg, b[1], -T2, 0, 0, -1, sf[k % sf.length]);
-      q(xh, a[1], T2, xa, a[1], T2, xb, b[1], T2, xh, b[1], T2, 0, 0, 1, sf[(k + 3) % sf.length]);
-      let nb = a[1] - b[1], ny = (w - b[0]) - (w - a[0]); const l = hypot(nb, ny) || 1; nb /= l; ny /= l;       // outward in (b, y)
-      q(xa, a[1], -T2, xb, b[1], -T2, xb, b[1], T2, xa, a[1], T2, sg * nb, ny, 0, fresh ? (abs(a[0] - b[0]) < 1e-6 ? SH.CUT * .8 : SH.CUT) : SH.EDGE); }
-    rig.cutN = o / 12; rig.cut = cut; rig.ok[0] = rig.ok[1] = false;
-  }
-  // a flat strip along a centre line: pts = [x, y, half-width]
-  function ribbon(m, pts, zc, t, shF, shE, flat) {
-    const n = pts.length, L = [], R = [], zf = zc - t / 2, zb = zc + t / 2;
-    for (let i = 0; i < n; i++) { const a = pts[mx(i - 1, 0)], b = pts[mn(i + 1, n - 1)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const l = hypot(tx, ty) || 1; tx /= l; ty /= l; const h = pts[i][2]; L.push([pts[i][0] - ty * h, pts[i][1] + tx * h]); R.push([pts[i][0] + ty * h, pts[i][1] - tx * h]); }
-    const o = (p, z) => [p[0], p[1], z];
-    for (let i = 0; i < n - 1; i++) { const j = i + 1;
-      if (flat) { Q4(m, o(L[i], zc), o(R[i], zc), o(R[j], zc), o(L[j], zc), shF, [0, 0, -1]); continue; }
-      Q4(m, o(L[i], zf), o(R[i], zf), o(R[j], zf), o(L[j], zf), shF, [0, 0, -1]); Q4(m, o(L[i], zb), o(R[i], zb), o(R[j], zb), o(L[j], zb), shF * .85, [0, 0, 1]);
-      Q4(m, o(L[i], zf), o(L[j], zf), o(L[j], zb), o(L[i], zb), shE, [L[i][0] - pts[i][0] + L[j][0] - pts[j][0], L[i][1] - pts[i][1] + L[j][1] - pts[j][1], 0]);
-      Q4(m, o(R[i], zf), o(R[j], zf), o(R[j], zb), o(R[i], zb), shE, [R[i][0] - pts[i][0] + R[j][0] - pts[j][0], R[i][1] - pts[i][1] + R[j][1] - pts[j][1], 0]); }
-    if (flat) return;
-    for (const e of [0, n - 1]) if (pts[e][2] > 1e-4) { const k = e ? n - 2 : 1; Q4(m, o(L[e], zf), o(R[e], zf), o(R[e], zb), o(L[e], zb), shE, [pts[e][0] - pts[k][0], pts[e][1] - pts[k][1], 0]); }
-  }
-  // a rivet head: a low dome
-  function rivet(m, x, y, z0, dz, R, h, n, sh) {
-    const b = [], t = [], nr = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, c = cos(a), s = sin(a); b.push([x + R * c, y + R * s, z0]); t.push([x + R * .6 * c, y + R * .6 * s, z0 + dz * h]); nr.push([c * .75, s * .75, dz * .66]); }
-    for (let i = 0; i < n; i++) { const j = (i + 1) % n; Q4(m, b[i], b[j], t[j], t[i], sh * .7, null, [nr[i], nr[j], nr[j], nr[i]]); }
-    for (let i = 1; i < n - 1; i++) T3(m, t[0], t[i], t[i + 1], sh, [0, 0, dz]);
-  }
-  // a lightening slot down the middle of a strip: a dark slit, standing a hair proud of the face it is cut in
-  function slot(m, y0, y1, a, b, z) { const e = a * 1.4, zz = z - .0009, P = [[0, y0 + e], [a, y0], [b, y1], [0, y1 - e], [-b, y1], [-a, y0]].map(p => [p[0], p[1], zz]); for (let i = 1; i < 5; i++) T3(m, P[0], P[i], P[i + 1], .13, [0, 0, -1]); }
-  function limbs(M, g, full) {
-    const t = STRIP_T, fat = full ? 1 : 1.7;
-    for (let i = 0; i < 2; i++) { const sd = i ? 1 : -1, ix = -sd;        // ix: toward the body
-      // upper arm: pinned on the front of the shoulder
-      { const m = M[UAL + i * 2], L = g.armU, h0 = .0215 * fat, h1 = .018 * fat, e = h0 * 1.15;
-        ribbon(m, [[0, e, h0 * .5], [0, e * .45, h0], [0, -L - h1 * .5, h1], [0, -L - h1 * 1.2, h1 * .5]], 0, t, SH.LIMB, SH.LIMB_E, !full);
-        if (full) { rivet(m, 0, 0, -t / 2, -1, .019, .009, 8, SH.RIVET); rivet(m, 0, -L, -t / 2, -1, .0125, .006, 6, SH.RIVET); slot(m, -L * .16, -L * .84, h0 * .36, h1 * .36, -t / 2); } }
-      // forearm: behind the upper arm, drawn down to a pick shaft and a hook that turns in toward the body
-      { const m = M[FAL + i * 2], L = g.armF[i], h1 = .018 * fat, e = h1 * 1.15, rh = .058, yc = -L + .04;
-        const p = [[0, e, h1 * .5], [0, e * .45, h1], [0, -L * .5, h1 * .86], [0, -L + .2, h1 * .5], [0, yc, h1 * .46]];
-        const W = [.46, .5, .5, .4, .24, .03]; for (let k = 1; k <= 5; k++) { const a = k / 5 * 2.7; p.push([ix * rh * (1 - cos(a)), yc - rh * sin(a), mx(h1 * W[k], .0012)]); }
-        ribbon(m, p, t, t, SH.LIMB * .94, SH.LIMB_E, !full); }
-      // thigh: pinned behind the blade
-      { const m = M[THL + i * 2], L = g.thigh, h0 = .023 * fat, h1 = .0195 * fat, e = h0 * 1.1;
-        ribbon(m, [[0, e, h0 * .5], [0, e * .45, h0], [0, -L - h1 * .5, h1], [0, -L - h1 * 1.2, h1 * .5]], 0, t, SH.LIMB, SH.LIMB_E, !full);
-        if (full) { rivet(m, 0, -L, -t / 2, -1, .013, .006, 6, SH.RIVET); rivet(m, 0, 0, t / 2, 1, .017, .007, 6, SH.RIVET * .8); slot(m, -L * .2, -L * .82, h0 * .36, h1 * .36, -t / 2); } }
-      // shin: behind the thigh, tapering to the point it stands on
-      { const m = M[SHL + i * 2], L = g.shin, h1 = .0195 * fat, e = h1 * 1.1;
-        ribbon(m, [[0, e, h1 * .5], [0, e * .45, h1], [0, -L * .55, h1 * .74], [0, -L + .06, h1 * .4], [0, -L, .0012]], t, t, SH.LIMB * .94, SH.LIMB_E, !full); } }
-  }
-  function build(g, lod) {
-    const rs = mkrng(g.seed * 7 + 3 + lod), sc = (s, a) => s * (1 + (rs() - .5) * (a === undefined ? .1 : a)), full = !lod;
-    const M = []; for (let b = 0; b < NB; b++) M.push(b >= UAL ? Mesh(uvLimb) : Mesh(uvKey, .11, g.seed)); const NK = Mesh(uvKey, .11, g.seed);
-    const info = bow(M[BOW], g, full ? 32 : 16, sc, full); if (full) { digits(M[BOW], g, info); glyph(M[BOW], g, info); }
-    neck(NK, g, full ? 5 : 1, full); shoulder(M[BLADE], g, sc, full); blade(M[BLADE], g, sc, full); limbs(M, g, full);
-    const parts = []; let n = 0;
-    for (let b = 0; b < NB; b++) if (M[b].n) { parts.push({ bone: b, d: M[b].d.slice(0, M[b].n * 12), n: M[b].n, skin: false }); n += M[b].n; }
-    parts.push({ bone: BLADE, d: NK.d.slice(0, NK.n * 12), n: NK.n, skin: true }); n += NK.n;
-    return { parts, n };
-  }
-
-  /* ------------------------------------------------------------------ the rig */
-  function create(seed) {
-    seed = seed === undefined ? 1 : seed | 0;
-    const g = dims(seed), b0 = build(g, 0), b1 = build(g, 1), cmax = (g.cuts.length * 4 + 2) * 18;
-    delete g.S; delete g.HR;           // closures were only needed to build; the rig stays plain data
-    const rc = mkrng(seed * 13 + 5), cutSh = []; for (let i = 0; i < 7; i++) cutSh.push(SH.FACE * (1 + (rc() - .5) * .07));
-    const rig = {
-      seed, g, height: g.H, parts: [b0.parts, b1.parts], cutD: new Float32Array(cmax * 12), cutN: 0, cut: -1, cutSh,
-      wc: [new Float32Array((b0.n + cmax) * 12), new Float32Array((b1.n + cmax) * 12)], wn: [0, 0], ok: [false, false], tris: [0, 0],
-      M: new Float64Array(NB * 12), J: new Float64Array(12 * 3), eye: [0, g.hy, 0], R: yawM(0), T: [0, 0, 0],
-      live: false, px: 0, pz: 0, yaw: 0, poseId: 0, sgn: 1, freezes: 0, stops: 0, idles: 0, seenId: -1, wasFrozen: false, snapped: true, moving: false,
-      hold: 0, snaps: 0, stepK: 0, idleLeft: 9, foot: [[0, 0, 0], [0, 0, 0]], footOk: false, cur: null,
-      down: 0, fallT: 0, fall: null, rise: 0,
-    };
-    cutStrip(rig, 0);
-    poseAt(rig, { x: 0, z: 0, heading: 0, reach: 0 }, 0, 0);
-    rig.live = false;
-    return rig;
-  }
-
-  // set every bone from the body frame (R, T), the head angles, the two hand targets (key space) and the two feet
-  function place(rig, R, T, P) {
-    const g = rig.g, M = rig.M, J = rig.J;
-    const setB = (b, Rm, t) => { const o = b * 12; for (let i = 0; i < 9; i++) M[o + i] = Rm[i]; M[o + 9] = t[0]; M[o + 10] = t[1]; M[o + 11] = t[2]; };
-    const W = (x, y, z) => [R[0] * x + R[3] * y + R[6] * z + T[0], R[1] * x + R[4] * y + R[7] * z + T[1], R[2] * x + R[5] * y + R[8] * z + T[2]];
-    const X = [R[0], R[1], R[2]], Y = [R[3], R[4], R[5]], Z = [R[6], R[7], R[8]];
-    setB(BLADE, R, T); rig.R = R; rig.T = T;
-    const Rh = mmul(R, mmul(yawM(P.hy), mmul(rollM(P.hr), pitchM(P.hp)))), nk = W(0, g.neckY, 0), q = mv(Rh, 0, g.neckY, 0), Th = [nk[0] - q[0], nk[1] - q[1], nk[2] - q[2]];
-    setB(BOW, Rh, Th); const e = mv(Rh, 0, g.hy, 0); rig.eye = [e[0] + Th[0], e[1] + Th[1], e[2] + Th[2]];
-    const setJ = (k, p) => { J[k * 3] = p[0]; J[k * 3 + 1] = p[1]; J[k * 3 + 2] = p[2]; }, ez = P.ez === undefined ? .62 : P.ez;       // elbows bend backward, except lying on its back
-    for (let i = 0; i < 2; i++) { const sd = i ? 1 : -1;
-      const hip = W(sd * g.hipX, g.hipY, g.zL), ft = i ? P.fR : P.fL, foot = P.footLocal ? W(ft[0], ft[1], ft[2]) : ft;
-      const kn = ik2(hip, foot, g.thigh, g.shin, [X[0] * sd + Y[0] * .08 - Z[0] * .1, X[1] * sd + Y[1] * .08 - Z[1] * .1, X[2] * sd + Y[2] * .08 - Z[2] * .1]);
-      const sy = V3.norm(V3.sub(kn, foot)), end = V3.mad(kn, sy, -g.shin);
-      setB(THL + i * 2, frameYZ(V3.norm(V3.sub(hip, kn)), Z), hip); setB(SHL + i * 2, frameYZ(sy, Z), kn);
-      setJ(i * 6, hip); setJ(i * 6 + 1, kn); setJ(i * 6 + 2, end);
-      const sh = W(sd * (i ? g.shXR : g.shXL), g.shY, g.zA), at = i ? P.aR : P.aL, hand = W(at[0], at[1], at[2]);
-      const eu = (i ? P.eR : P.eL), ey = eu === undefined ? .3 : mix(-.6, .3, eu), ex = sd * (eu === undefined ? .72 : mix(.3, .72, eu));     // elbow: out and up (reaching) or down and back (offering a hand)
-      const el = ik2(sh, hand, g.armU, g.armF[i], [X[0] * ex + Y[0] * ey + Z[0] * ez, X[1] * ex + Y[1] * ey + Z[1] * ez, X[2] * ex + Y[2] * ey + Z[2] * ez]);
-      const du = V3.norm(V3.sub(el, sh)), df = V3.norm(V3.sub(hand, el));
-      const zr = d => { const f = clamp(-(d[0] * Z[0] + d[1] * Z[1] + d[2] * Z[2]), 0, 1); return [Z[0] * (1 - f) - Y[0] * f, Z[1] * (1 - f) - Y[1] * f, Z[2] * (1 - f) - Y[2] * f]; };
-      setB(UAL + i * 2, frameYZ(V3.mul(du, -1), zr(du)), sh); setB(FAL + i * 2, frameYZ(V3.mul(df, -1), zr(df)), el);
-      setJ(i * 6 + 3, sh); setJ(i * 6 + 4, el); setJ(i * 6 + 5, V3.mad(el, df, g.armF[i])); }
-    rig.ok[0] = rig.ok[1] = false;
-  }
-  // standing: body frame from yaw, roll, pitch and where the hip centre is
-  function stand(rig, P) {
-    const g = rig.g, Yw = yawM(P.yaw), R = mmul(Yw, mmul(rollM(P.roll), pitchM(P.pitch)));
-    const hc = [P.x + Yw[0] * P.shift + Yw[6] * P.fwd, P.gy + g.hipY - P.drop, P.z + Yw[2] * P.shift + Yw[8] * P.fwd], o = mv(R, 0, g.hipY, 0);
-    place(rig, R, [hc[0] - o[0], hc[1] - o[1], hc[2] - o[2]], P);
-    rig.cur = P; rig.px = P.x; rig.pz = P.z; rig.yaw = P.yaw; rig.foot[0] = P.fL; rig.foot[1] = P.fR; rig.footOk = true;
-  }
-  // where a hand goes, in key space: hanging, lifted wide, or out in front at the height of a face
-  function armTarget(g, sd, r, raise) {
-    const sx = sd * (sd < 0 ? g.shXL : g.shXR), sh = [sx, g.shY, g.zA], L = g.armU + g.armF[sd < 0 ? 0 : 1];
-    const pol = p => { const d = [p[0] - sh[0], p[1] - sh[1], p[2] - sh[2]], l = hypot(d[0], d[1], d[2]); return [d[0] / l, d[1] / l, d[2] / l, l]; };
-    const bl = (a, b, t) => { const u = [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], l = hypot(u[0], u[1], u[2]) || 1; return [u[0] / l, u[1] / l, u[2] / l, mix(a[3], b[3], t)]; };
-    const H0 = [sd * sin(g.a0), -cos(g.a0), 0, L * .9995];
-    let p = H0;
-    if (raise > 0) p = bl(H0, pol([sx + sd * .12, g.shY - .29, g.zA - .47]), raise);
-    if (r > 0) { const ld = sd === g.lead ? 1 : 0, rr_ = clamp(r * (ld ? 1.22 : 1) - (ld ? 0 : .1), 0, 1);       // one arm leads the other
-      const S1 = pol([sx + sd * (ld ? .2 : .3), g.shY - (ld ? .36 : .52), g.zA - (ld ? .52 : .36)]), F1 = pol([sd * (ld ? .17 : .24), g.hy + (ld ? .13 : .0), g.zA - (ld ? .7 : .64)]);
-      let q = bl(H0, S1, ease(clamp(rr_ / .5, 0, 1))); if (rr_ > .5) q = bl(q, F1, ease((rr_ - .5) / .5));
-      p = raise > 0 ? bl(p, q, sstep(.15, .75, r)) : q; }
-    return [sh[0] + p[0] * p[3], sh[1] + p[1] * p[3], sh[2] + p[2] * p[3]];
-  }
-  const gyAt = (G, x, z) => G ? G(x, z) : 0;
-  // one of the held poses, composed relative to what it is looking at
-  function heldPose(rig, s, G, id) {
-    const g = rig.g, r = clamp(s.reach || 0, 0, 1), sg = rig.sgn, hd = s.heading || 0, face = s.look === undefined ? hd : s.look, re = id === 5 ? mx(r, .8) : r;
-    let yo = 0, roll = g.rollBias, pitch = g.slouch, shift = 0, drop = 0, hy = 0, hr = g.headBias, hp = 0, rsL = 0, rsR = 0;
-    const fL = [-g.footX, 0, 0], fR = [g.footX, 0, 0];
-    if (id === 1) { hr = sg * .53; hy = sg * .06; }
-    else if (id === 2) { shift = sg * .078; roll += sg * .1; hr = -sg * .27; yo = sg * .1; drop = .014; const f = sg > 0 ? fL : fR; f[0] = -sg * (g.footX + .035); f[2] = -.1; }
-    else if (id === 3) { if (sg > 0) rsR = 1; else rsL = 1; hr = -sg * .13; hy = sg * .1; yo = -sg * .1; }
-    else if (id === 4) { yo = sg * 1.44; hy = -sg * .04; }
-    else if (id === 6) { yo = sg * 1.33; hy = -sg * 1.33; hr = sg * .1; }
-    const k = sstep(.3, .85, re); yo *= 1 - k; hy *= 1 - k * .7;
-    pitch += .17 * sstep(.35, 1, re); hp = .4 * sstep(.45, 1, re); hr += sg * .16 * sstep(.5, 1, re); drop += .03 * re;
-    const yaw = face + yo, Yw = yawM(yaw), gy = gyAt(G, s.x, s.z);
-    const wf = f => { const x = s.x + Yw[0] * f[0] + Yw[6] * f[2], z = s.z + Yw[2] * f[0] + Yw[8] * f[2]; return [x, gyAt(G, x, z) + f[1], z]; };
-    const eu = sstep(.15, .75, re);
-    return { x: s.x, z: s.z, gy, yaw, roll, pitch, shift, fwd: 0, drop, hy, hr, hp, fL: wf(fL), fR: wf(fR), aL: armTarget(g, -1, re, rsL), aR: armTarget(g, 1, re, rsR), eL: rsL ? eu : 1, eR: rsR ? eu : 1, footLocal: false };
-  }
-  // which held pose: from the seed, a counter (how many times it has frozen) and reach. Never the one it is already in.
-  function pick(rig, s, salt) {
-    const r = clamp(s.reach || 0, 0, 1), prev = rig.poseId, list = r >= .62 ? [5] : r > .3 ? [3, 1, 2, 0, 3] : [0, 1, 2, 3, 4, 6, 2, 1];
-    rig.sgn = hash(rig.seed, salt * 3 + 11) < .5 ? -1 : 1;
-    if (s.pose !== undefined && s.pose !== null) return clamp(s.pose | 0, 0, POSES.length - 1);
-    let i = (hash(rig.seed, salt) * list.length) | 0; const seen = rig.seenId;
-    for (let k = 0; k < list.length && (list[i] === prev || list[i] === seen); k++) i = (i + 1) % list.length;
-    return list[i];
-  }
-  function poseAt(rig, s, G, id) { rig.poseId = id; stand(rig, heldPose(rig, s, G, id)); rig.moving = false; }
-
-  // lying / falling. u = how far the limbs have gone to where they lie, th = how far it has tipped back (PI/2 = flat)
-  function fallPose(rig, s, G, u, th) {
-    const g = rig.g, F = rig.fall, lift = g.zL + STRIP_T * 1.5 + .002, gy = F.gy;
-    const R = mmul(yawM(F.yaw), mmul(rollM(F.roll * (1 - u)), pitchM(F.pitch * (1 - u) - th)));
-    const T = [F.piv[0], mix(F.piv[1], gy + lift, mn(1, th / (PI / 2))), F.piv[2]];
-    const lie = sd => { const L = g.armU + g.armF[sd < 0 ? 0 : 1]; return [sd * ((sd < 0 ? g.shXL : g.shXR) + .47 * L * (sd < 0 ? 1 : .8)), g.shY - (sd < 0 ? .86 : .9) * L, lift - STRIP_T * 1.5 - .005]; };
-    const lf = sd => [sd * (sd < 0 ? .29 : .22), sd < 0 ? .13 : .06, g.zL - .001];
-    place(rig, R, T, { hy: F.hy * (1 - u), hr: mix(F.hr, .05, u), hp: F.hp * (1 - u), aL: lerp3(F.aL, lie(-1), u), aR: lerp3(F.aR, lie(1), u), fL: lerp3(F.fL, lf(-1), u), fR: lerp3(F.fR, lf(1), u), footLocal: true, ez: .62 * (1 - u) });
-    rig.footOk = false;
-  }
-  function startFall(rig, G) {
-    const c = rig.cur, R = rig.R, T = rig.T, inv = p => { const x = p[0] - T[0], y = p[1] - T[1], z = p[2] - T[2]; return [R[0] * x + R[1] * y + R[2] * z, R[3] * x + R[4] * y + R[5] * z, R[6] * x + R[7] * y + R[8] * z]; };
-    rig.fall = { yaw: c.yaw, roll: c.roll, pitch: c.pitch, hy: c.hy, hr: c.hr, hp: c.hp, aL: c.aL, aR: c.aR, fL: c.footLocal ? c.fL : inv(c.fL), fR: c.footLocal ? c.fR : inv(c.fR), piv: [T[0], T[1], T[2]], gy: gyAt(G, rig.px, rig.pz) };
-    rig.down = 1; rig.fallT = 0;
-  }
-  const FALL_T = .5;
-  function fallAngle(t) { if (t < FALL_T) return PI / 2 * pow(t / FALL_T, 2.3); t -= FALL_T; if (t < .22) return PI / 2 - .1 * sin(PI * t / .22); t -= .22; if (t < .14) return PI / 2 - .035 * sin(PI * t / .14); return PI / 2; }
-
-  // one stop-motion frame of travel: rock onto one point, swing the other round and forward
-  function walkFrame(rig, s, G) {
-    const g = rig.g, k = ++rig.stepK, sw = k & 1, sd = sw ? 1 : -1, hd = s.heading || 0, fx = sin(hd), fz = -cos(hd), rx = cos(hd), rz = sin(hd);
-    let dx = s.x - rig.px, dz = s.z - rig.pz; const d = hypot(dx, dz); if (d > 1e-3 && d < 3) { dx /= d; dz /= d; } else { dx = fx; dz = fz; }
-    const v = mx(s.speed || 0, mn(d, 1) / .145), lead = clamp(v * .15, .05, .42), gy = gyAt(G, s.x, s.z), r = clamp(s.reach || 0, 0, 1);
-    const face = s.look === undefined ? hd : s.look, yaw = hd - sd * (.27 + .03 * mn(v, 4)), roll = -sd * (.15 + .012 * mn(v, 4)) + g.rollBias;
-    // the standing point: where it was planted, unless that is now out of reach
-    let st = rig.foot[1 - sw]; const hx = s.x - rx * sd * g.hipX, hz = s.z - rz * sd * g.hipX, lat = (st[0] - s.x) * rx + (st[2] - s.z) * rz;
-    if (!rig.footOk || hypot(st[0] - hx, g.hipY * .97, st[2] - hz) > (g.thigh + g.shin) * .995 || lat * -sd < .03 || lat * -sd > .34) { const x = s.x - rx * sd * g.footX + dx * lead * .25, z = s.z - rz * sd * g.footX + dz * lead * .25; st = [x, gyAt(G, x, z), z]; }
-    const nx = s.x + rx * sd * g.footX + dx * lead, nz = s.z + rz * sd * g.footX + dz * lead, np = [nx, gyAt(G, nx, nz), nz];
-    const lift = .15 + .08 * hash(rig.seed, k), ax = nx - dx * lead * .45 + rx * sd * .1, az = nz - dz * lead * .45 + rz * sd * .1, air = [ax, gyAt(G, ax, az) + lift, az];
-    const hy = clamp(wrap(face - yaw), -1.3, 1.3), re = r;
-    const P = { x: s.x, z: s.z, gy, yaw, roll, pitch: g.slouch + .05 + .028 * mn(v, 5) + .12 * sstep(.35, 1, re), shift: -sd * .075, fwd: 0, drop: .004 + .02 * re, hy, hr: g.headBias * .5, hp: .34 * sstep(.45, 1, re),
-      fL: sw ? st : air, fR: sw ? air : st, aL: armTarget(g, -1, re, 0), aR: armTarget(g, 1, re, 0), footLocal: false };
-    stand(rig, P); rig.foot[sw] = np; rig.moving = true;
-  }
-  function applyCut(rig, s) { const c = clamp(s.cut || 0, 0, 1); if (abs(c - rig.cut) > 1e-4) cutStrip(rig, c); }
-  const period = rig => .125 + .042 * hash(rig.seed, 9000 + rig.snaps);
-
-  function pose(rig, s, G) {
-    rig.live = true; rig.wasFrozen = !!s.frozen; rig.snapped = false; rig.hold = period(rig); rig.rise = 0;
-    applyCut(rig, s);
-    poseAt(rig, s, G, pick(rig, s, rig.freezes * 2)); rig.seenId = rig.poseId;
-    if (s.stun > 0) { startFall(rig, G); rig.down = 2; fallPose(rig, s, G, 1, PI / 2); } else rig.down = 0;
-  }
-  function update(rig, s, dt, G) {
-    if (!rig.live) { pose(rig, s, G); return; }
-    const frozen = !!s.frozen;
-    // knocked down: something done TO it, so it happens smoothly and even while it is being watched
-    if (s.stun > 0 && !rig.down) startFall(rig, G);
-    if (rig.down === 1) { if (dt > 0) { rig.fallT += dt; fallPose(rig, s, G, clamp(rig.fallT / FALL_T, 0, 1), fallAngle(rig.fallT)); if (rig.fallT > FALL_T + .36) rig.down = 2; } rig.wasFrozen = frozen; return; }
-    if (rig.down === 2 && (s.stun > 0 || frozen)) { rig.wasFrozen = frozen; return; }
-    if (frozen) {
-      if (!rig.wasFrozen) { rig.wasFrozen = true;
-        if (rig.snapped || rig.moving) { rig.freezes++; rig.snapped = false; applyCut(rig, s); poseAt(rig, s, G, pick(rig, s, rig.freezes * 2)); rig.seenId = rig.poseId; } }
-      return;
-    }
-    rig.wasFrozen = false;
-    if (!(dt > 0)) return;
-    rig.hold -= dt; if (rig.hold > 0) return;
-    rig.snaps++; rig.hold += period(rig); if (rig.hold < 0) rig.hold = period(rig);
-    rig.snapped = true; applyCut(rig, s);
-    if (rig.down === 2) { rig.down = 0; rig.rise = 1; fallPose(rig, s, G, .45, .62); return; }          // getting up: one frame half way, then on its points
-    const d = hypot(s.x - rig.px, s.z - rig.pz);
-    if ((s.speed || 0) > .05 || d > .03) { rig.rise = 0; walkFrame(rig, s, G); return; }
-    // standing in the dark: it has just stopped, or it shifts every second or two, or it only follows reach and look
-    if (rig.moving || rig.rise) { rig.rise = 0; rig.stops++; rig.idleLeft = 5 + ((hash(rig.seed, rig.stops) * 9) | 0); poseAt(rig, s, G, pick(rig, s, 5001 + rig.stops * 2)); return; }
-    let id = rig.poseId; const r = clamp(s.reach || 0, 0, 1);
-    if (--rig.idleLeft <= 0 || (r >= .62) !== (id === 5)) { rig.idles++; rig.idleLeft = 5 + ((hash(rig.seed, 300 + rig.idles) * 11) | 0); id = pick(rig, s, 20001 + rig.idles * 2); }
-    else if (s.pose !== undefined && s.pose !== null) id = clamp(s.pose | 0, 0, POSES.length - 1);
-    poseAt(rig, s, G, id);
-  }
-
-  /* ------------------------------------------------------------------ emit: bake the pose to world space once, then copy */
-  function bake(rig, L) {
-    const M = rig.M, C = rig.wc[L]; let o = 0;
-    const run = (s, n, b, skin) => { const a0 = M[b], a1 = M[b + 1], a2 = M[b + 2], b0 = M[b + 3], b1 = M[b + 4], b2 = M[b + 5], c0 = M[b + 6], c1 = M[b + 7], c2 = M[b + 8], t0 = M[b + 9], t1 = M[b + 10], t2 = M[b + 11];
-      const h = BOW * 12, d0 = M[h], d1 = M[h + 1], d2 = M[h + 2], e0 = M[h + 3], e1 = M[h + 4], e2 = M[h + 5], f0 = M[h + 6], f1 = M[h + 7], f2 = M[h + 8], u0 = M[h + 9], u1 = M[h + 10], u2 = M[h + 11];
-      for (let k = 0, e = n * 12; k < e; k += 12, o += 12) { const x = s[k], y = s[k + 1], z = s[k + 2], nx = s[k + 6], ny = s[k + 7], nz = s[k + 8];
-        let px = a0 * x + b0 * y + c0 * z + t0, py = a1 * x + b1 * y + c1 * z + t1, pz = a2 * x + b2 * y + c2 * z + t2, qx = a0 * nx + b0 * ny + c0 * nz, qy = a1 * nx + b1 * ny + c1 * nz, qz = a2 * nx + b2 * ny + c2 * nz;
-        if (skin) { const w = s[k + 11], v = 1 - w; px = px * v + (d0 * x + e0 * y + f0 * z + u0) * w; py = py * v + (d1 * x + e1 * y + f1 * z + u1) * w; pz = pz * v + (d2 * x + e2 * y + f2 * z + u2) * w;
-          qx = qx * v + (d0 * nx + e0 * ny + f0 * nz) * w; qy = qy * v + (d1 * nx + e1 * ny + f1 * nz) * w; qz = qz * v + (d2 * nx + e2 * ny + f2 * nz) * w; }
-        C[o] = px; C[o + 1] = py; C[o + 2] = pz; C[o + 3] = s[k + 3]; C[o + 4] = s[k + 4]; C[o + 5] = s[k + 5]; C[o + 6] = qx; C[o + 7] = qy; C[o + 8] = qz; C[o + 9] = s[k + 9]; C[o + 10] = s[k + 10]; C[o + 11] = 0; } };
-    for (const P of rig.parts[L]) run(P.d, P.n, P.bone * 12, P.skin);
-    run(rig.cutD, rig.cutN, BLADE * 12, false);
-    rig.wn[L] = o / 12; rig.tris[L] = o / 36; rig.ok[L] = true;
-  }
-  function emit(B, rig, lod) {
-    const L = lod ? 1 : 0; if (!rig.ok[L]) bake(rig, L);
-    const C = rig.wc[L], D = B.d; let n = rig.wn[L];
-    if (D instanceof Float32Array && typeof B.n === 'number') { const cap = typeof B.max === 'number' ? B.max : D.length / 12; if (B.n + n > cap) n = mx(0, Math.floor((cap - B.n) / 3) * 3); if (n > 0) { D.set(C.subarray(0, n * 12), B.n * 12); B.n += n; } }
-    else for (let k = 0, e = n * 12; k < e; k += 12) B.v([C[k], C[k + 1], C[k + 2]], C[k + 3], C[k + 4], C[k + 5], [C[k + 6], C[k + 7], C[k + 8]], C[k + 9], C[k + 10]);
-  }
-
-  /* ------------------------------------------------------------------ ray test */
-  function tab(T, a) { a = ((a % TAU) + TAU) % TAU; const f = a / TAU * 64, i = f | 0, t = f - i; return T[i & 63] * (1 - t) + T[(i + 1) & 63] * t; }
-  function hit(rig, o, dir) {
-    const g = rig.g, M = rig.M, l = hypot(dir[0], dir[1], dir[2]) || 1, d = [dir[0] / l, dir[1] / l, dir[2] / l]; let best = Infinity, part = null;
-    const plate = (b, inside, name) => { const k = b * 12, x = o[0] - M[k + 9], y = o[1] - M[k + 10], z = o[2] - M[k + 11];
-      const ro = [M[k] * x + M[k + 1] * y + M[k + 2] * z, M[k + 3] * x + M[k + 4] * y + M[k + 5] * z, M[k + 6] * x + M[k + 7] * y + M[k + 8] * z];
-      const rd = [M[k] * d[0] + M[k + 1] * d[1] + M[k + 2] * d[2], M[k + 3] * d[0] + M[k + 4] * d[1] + M[k + 5] * d[2], M[k + 6] * d[0] + M[k + 7] * d[1] + M[k + 8] * d[2]], zp = .045;
-      let t0, t1; if (abs(rd[2]) < 1e-6) { if (abs(ro[2]) > zp) return; t0 = 0; t1 = 60; } else { t0 = (-zp - ro[2]) / rd[2]; t1 = (zp - ro[2]) / rd[2]; if (t0 > t1) { const q = t0; t0 = t1; t1 = q; } }
-      t0 = mx(t0, 0); t1 = mn(t1, 80); if (t1 < t0) return; const n = abs(rd[2]) > .5 ? 2 : 24;
-      for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; if (t >= best) return; if (inside(ro[0] + rd[0] * t, ro[1] + rd[1] * t)) { best = t; part = name; return; } } };
-    const pad = .012;
-    plate(BLADE, (x, y) => (y >= g.yEnd && y <= g.ySb && abs(x) <= g.w / 2 + pad) || (y > g.ySb && y <= g.ySt && x <= g.sR + pad && x >= -g.sL - pad) || (y > g.ySt && y <= g.neckY && abs(x) <= g.nw / 2 + pad), 'blade');
-    plate(BOW, (x, y) => { if (y < g.neckY) return false; if (y < g.yCut + .02 && abs(x) <= g.nw / 2 + pad) return true; const dx = x, dy = y - g.cy; if (hypot(dx, dy) > tab(g.bowTab, atan2(dy, dx)) + pad) return false;
-      const hx = x, hy = y - g.hy; return hypot(hx, hy) > tab(g.holeTab, atan2(hy, hx)) * .9; }, 'bow');
-    const J = rig.J, cap = (a, b, r) => { const ax = J[a * 3], ay = J[a * 3 + 1], az = J[a * 3 + 2], ux = J[b * 3] - ax, uy = J[b * 3 + 1] - ay, uz = J[b * 3 + 2] - az, wx = o[0] - ax, wy = o[1] - ay, wz = o[2] - az;
-      const A = 1, Bq = d[0] * ux + d[1] * uy + d[2] * uz, Cq = ux * ux + uy * uy + uz * uz, Dq = d[0] * wx + d[1] * wy + d[2] * wz, E = ux * wx + uy * wy + uz * wz, den = A * Cq - Bq * Bq;
-      let sc_ = den > 1e-9 ? clamp((A * E - Bq * Dq) / den, 0, 1) : 0, tc = Bq * sc_ - Dq; if (tc < 0) { tc = 0; sc_ = clamp(E / (Cq || 1), 0, 1); }
-      const ex = wx + d[0] * tc - ux * sc_, ey = wy + d[1] * tc - uy * sc_, ez = wz + d[2] * tc - uz * sc_; if (ex * ex + ey * ey + ez * ez <= r * r && tc < best) { best = tc; part = 'limb'; } };
-    for (let i = 0; i < 2; i++) { cap(i * 6, i * 6 + 1, .045); cap(i * 6 + 1, i * 6 + 2, .045); cap(i * 6 + 3, i * 6 + 4, .045); cap(i * 6 + 4, i * 6 + 5, .045); }
-    return best < Infinity ? { t: best, part } : null;
-  }
-
-  return { create, update, pose, emit, hit, POSES, DIM: { height: 2.0, radius: .3, eye: 1.67 } };
-})();
 
 
 /* deck.js : the interior of ERV ITHACA, the Earth Return Vehicle parked dark and airless round Callisto.
@@ -16887,19 +16320,17 @@ sfx.ring = d => { if (!AU.ctx) return; const C = AU.ctx, t = C.currentTime; for 
    main bus, seat a guidance core, open the propellant valves, and then fire the burn from the flight deck.
 
    The ship is in vacuum, so the rule of the surface still holds: you hear only what comes through the deck into your
-   boots, and the radio. Two things are in here with you.
+   boots, and the radio. One thing is in here with you, and it is hunting you.
      The WARDEN carries a ring of keys where a head should be. It walks the ship, it hears the deck, and it sees your
      lamp from the far end of a corridor. It cannot follow you into a crawlway and it will not find you in a locker
      unless it watched you get in, or lost you right beside it.
-     The BLANKS are uncut keys standing like people. One will not move while your light is on it and you are looking.
-     Every time one touches you it takes a cut, and after the third the key is finished.
-   So the lamp that holds the Blanks still is the thing that brings the Warden.
+   There is nothing else aboard. The lamp you need to see by is the thing that brings it.
 
    Everything here is called at run time from main.js (S.mode === 'ship' | 'home'); nothing below runs at load except
    plain constants. Ship space is SHIPMAP's own: 1 m cells, x 0..28, z 0..60, deck at y = 0. */
 const SH = SHIPMAP, SHW = SH.W, SHH = SH.H;
-const DK_OK = typeof DECK !== 'undefined', BLK_OK = typeof BLANK !== 'undefined', PAR_OK = typeof PARADE !== 'undefined';
-const SHT = { walk: 2.7, run: 4.4, crouch: 1.3, crawl: 1.15, wPatrol: 1.6, wInvest: 2.8, wHunt: 4.2, wCheck: 2.4, bSpd: 3.0, bHz: 7, seeLit: 15, seeDark: 6.5, wScale: 1, bScale: 1 };
+const DK_OK = typeof DECK !== 'undefined', PAR_OK = typeof PARADE !== 'undefined';
+const SHT = { walk: 2.7, run: 4.4, crouch: 1.3, crawl: 1.15, wPatrol: 1.6, wInvest: 2.8, wHunt: 4.2, wCheck: 2.4, seeLit: 15, seeDark: 6.5, wScale: 1 };
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
 const SH_Q = new Int32Array(SHW * SHH);
 const angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -16958,30 +16389,26 @@ const shOnce = id => { const X = S.sh; if (X.said[id]) return false; X.said[id] 
 const shDone = X => X.bus + (X.core === 2 ? 1 : 0) + X.valve;
 
 // ---------------------------------------------------------------- boarding
-const BLANKS_ABOARD = false;
-const BLANK_AT = [['dock', 23.6, 40.7], ['med', 19.5, 28.5], ['stores', 8.5, 31.5], ['lab', 18.5, 37.5], ['crew', 6.5, 12.5], ['mess', 10.5, 38.5], ['engine', 13.5, 56.5]];
 function shipBegin() {
   const p = P(), r = mulberry(4409 + S.crewIdx * 13);
   S.mode = 'ship'; S.stage = 4; S.foes = []; S.lines = []; S.prints = []; S.dust = []; S.brass = []; S.white = 0; S.shake = 0; S.glitch = .1; S.signal = .9; S.prox = 0; S.near = null; S.climb = null; S.over = null; S.killer = null; S.depart = undefined; S.freeze = 0; S.burst = 0; S.scan = [];
   Object.assign(p, { x: 26.5, z: 36.5, yaw: -Math.PI / 2, pitch: 0, vx: 0, vz: 0, y: 0, lift: 0, air: 0, stam: 1, lamp: true, hold: 0, holdId: null, eye: 1.66, kickP: 0, kickY: 0, fovK: 0, bob: 0, stepD: 0, low: false, crouch: false, running: false, fireT: 9, fireBuf: 0, hitT: 9 });
   p.ammo = armSpec().n;   // a full load as you come aboard
-  const X = S.sh = { t: 0, r, bus: 0, core: 0, valve: 0, burn: 0, burnT: 0, power: 0, hide: null, cut: 0, det: 0, noise: null, hunts: 0, said: {}, useWas: true, valveT: 0, scanT: 0,
+  const X = S.sh = { t: 0, r, bus: 0, core: 0, valve: 0, burn: 0, burnT: 0, power: 0, hide: null, det: 0, noise: null, hunts: 0, said: {}, useWas: true, valveT: 0, scanT: 0,
     doors: SH.doors.map(d => ({ d, x: d.x + .5, z: d.z + .5, open: 0 })), lockers: SH.lockers.map(l => ({ l, open: 0, want: 0, fx: l.x + l.face[0] + .5, fz: l.z + l.face[1] + .5 })),
     dmap: {}, flowP: new Int16Array(SHW * SHH), flowT: 0 };
   for (const d of X.doors) X.dmap[d.d.x + d.d.z * SHW] = d;
   const wb = typeof KEI !== 'undefined' && KEI.BUILDS && KEI.BUILDS.warden;
   X.w = { x: 13.5, z: 4.5, heading: Math.PI, spd: 0, st: WAR_OK ? 'gone' : 'listen', wait: WAR_OK ? 44 : 16, wait0: 44, upAt: [13.5, 4.5], thT: 30, dropAt: null, warned: 0, dropT: 0, goal: null, flow: new Int16Array(SHW * SHH), fk: -1, lkp: [13.5, 21.5], lost: 9, stun: 0, chk: -1, lastChk: -1, sees: false, legT: 0, after: null, alert: 0,
     rig: wb ? KEI.create(977, { build: 'warden' }) : KEI.create(977), sc: wb ? SHT.wScale : .52 };
-  X.intro = { st: 0, t: 0 }; X.lampCut = 0; X.tickT = 3;
-  /* Andre, 2026-11-25: "in the ship, only have the boss alien". The Warden has her to itself; the Blanks are not aboard. */
-  X.bl = !BLANKS_ABOARD ? [] : BLANK_AT.map(([id, x, z], i) => ({ id, x, z, heading: i ? r() * 6.28 : 2.6, staged: !i, active: i < 2, woke: 0, wokeT: 0, frozen: 1, seen: false, acc: r() * .1, stun: 0, spd: 0, cut: 0, reach: 0, rig: BLK_OK ? BLANK.create(31 + i * 7) : null }));
+  X.tickT = 3;
   shFlowP(p, X);
   p2Ensure(); shEnsureMesh();
   if (AU.ctx) { AU.engG.gain.setTargetAtTime(0, AU.ctx.currentTime, .4); }
   hudDirty = true;
 }
 function shFlowP(p, X) { const cx = Math.floor(p.x), cz = Math.floor(p.z); const seeds = X.hide ? [Math.floor(X.lockers[X.hide.i].fx) + Math.floor(X.lockers[X.hide.i].fz) * SHW] : shMouths(cx, cz); shBfs(X.flowP, seeds, shTallC); }
-function shEnd(kind) { S.over = kind; S.overT = 0; hudDirty = true; if (!AU.ctx) return; if (kind === 'taken') { sfx.breach(); sfx.kei(.9, 0); VOICE.utter(S.crew.id, 'death', null); } if (kind === 'cut') { sfx.breach(); sfx.zap(); } }
+function shEnd(kind) { S.over = kind; S.overT = 0; hudDirty = true; if (!AU.ctx) return; if (kind === 'taken') { sfx.breach(); sfx.kei(.9, 0); VOICE.utter(S.crew.id, 'death', null); } }
 /* The way home, in the order Houston reads it up. Bus, core and valves can be done in any order; this is the order asked for. */
 function shNext(X) { const st = SH.stations;
   if (X.burn) return null;
@@ -16990,19 +16417,8 @@ function shNext(X) { const st = SH.stations;
   if (X.core === 1) return { id: 'nav', s: st.nav, say: 'SEAT THE GUIDANCE CORE', where: 'AVIONICS, FORWARD STARBOARD' };
   if (!X.valve) return { id: 'valve', s: st.valve, say: 'OPEN THE PROPELLANT VALVES', where: 'TANK FARM, AFT PORT' };
   return { id: 'burn', s: st.burn, say: 'FIRE THE BURN', where: 'FLIGHT DECK, BOW' }; }
-/* The first one. It stands in the passage outside the lock, and the first time the lamp finds it the lamp drops out for
-   a second. When the light comes back it is nearer and it has turned. That is the whole rule, shown once, with room to
-   get past it afterwards. */
-function shIntro(dt, p, X) { const I = X.intro, b = X.bl[0]; if (X.lampCut > 0) X.lampCut -= dt; if (I.st > 3) return; if (!b) { I.st = 4; return; }
-  const d = Math.hypot(b.x - p.x, b.z - p.z);
-  if (I.st === 0) { if ((b.seen && d < 9) || (d < 4.2 && shLos(p.x, p.z, b.x, b.z, false))) { I.st = 1; I.t = 0; b.woke = 1; b.wokeT = X.t + 90; } return; }
-  if (I.st === 1) { if (!p.lamp || X.power > .5) { if (X.power > .5 || d > 16) { I.st = 4; b.staged = false; b.wokeT = X.t + 4; } return; } I.t += dt;
-    if (I.t > 1.7) { I.st = 2; I.t = 0; X.lampCut = 1.3; b.wokeT = X.t - 2; S.burst = .35; S.shake = Math.max(S.shake, .2); if (AU.ctx) { sfx.click(); noise(AU.suit, now(), .45, 'lowpass', 140, 1, .5); } } return; }
-  if (I.st === 2) { if (X.lampCut <= 0) { I.st = 3; I.t = 0; b.wokeT = X.t + 8; b.heading = Math.atan2(p.x - b.x, -(p.z - b.z)); if (AU.ctx) { sfx.click(); shThud(.6, 130); } } return; }
-  I.t += dt; if (I.t > 1.2) { I.st = 4; b.staged = false; say('NICK (CAPCOM)', 'It moved when your lamp dropped. They only move when you cannot see them. Keep it lit, keep it in view, and go round it.'); } }
-/* An objective is done: the ship wakes a little, and so does something else. */
-function shProgress(X) { const n = shDone(X); const nb = X.bl.find(b => !b.active); if (nb) nb.active = true; if (n >= 3) for (const b of X.bl) b.active = true;
-  for (const b of X.bl) if (b.active && !b.woke) { b.woke = 1; b.wokeT = X.t + 2; }
+/* An objective is done: the ship wakes a little. */
+function shProgress(X) { const n = shDone(X);
   if (n === 2 && shOnce('dupline')) X.dupT = 9;
   if (n >= 3) X.allT = 5; }
 
@@ -17056,25 +16472,24 @@ function shipStep(dt, cmd) {
   // doors and locker fronts
   const w = X.w;
   for (const d of X.doors) { let near = (!X.hide && Math.hypot(p.x - d.x, p.z - d.z) < 1.9) ? 2 : 0; if (!near && w.stun <= 0 && Math.hypot(w.x - d.x, w.z - d.z) < 2.0) near = 1;
-    if (!near) for (const b of X.bl) if (b.woke && !b.frozen && Math.hypot(b.x - d.x, b.z - d.z) < 1.8) { near = 1; break; }
     const was = d.open; d.open = clamp(d.open + (near ? 1 : -1) * dt * (X.power > .5 ? 3 : 1.15), 0, 1);
     if (was === 0 && d.open > 0) { const dd = Math.hypot(p.x - d.x, p.z - d.z); if (AU.ctx) sfx.door(clamp(1 - dd / 14, 0, 1), clamp(((d.x - p.x) * Math.cos(p.yaw) + (d.z - p.z) * Math.sin(p.yaw)) / (dd || 1), -1, 1)); if (near === 2) shNoise(d.x, d.z, 7); } }
   for (const l of X.lockers) { if (l.wt > 0) { l.wt -= dt; l.want = 1; if (l.wt <= 0) l.want = 0; } const lw = l.open; l.open = clamp(l.open + (l.want ? 1 : -1) * dt * 4, 0, 1); if (AU.ctx && ((lw === 0 && l.open > 0) || (lw === 1 && l.open < 1))) sfx.locker(clamp(1.2 - Math.hypot(l.fx - p.x, l.fz - p.z) / 9, 0, 1)); }
   if (X.power > 0 && X.power < 1) X.power = Math.min(1, X.power + dt * .45);
-  shIntro(dt, p, X);
-  if (wardenStep(dt, p, X) || blanksStep(dt, p, X)) return;
+  if (wardenStep(dt, p, X)) return;
   // the cold: once the bus is closed the heaters come on, and a hull two years frozen ticks as it takes them
   if (X.bus) { X.tickT -= dt; if (X.tickT <= 0) { X.tickT = 1.5 + X.r() * 6; if (AU.ctx) { noise(AU.suit, now(), .018, 'bandpass', 1800 + X.r() * 2600, 9, .1 + X.r() * .14); if (X.r() < .25) shThud(.25, 90); } } }
   // what the suit makes of it: the link fills with static when something has you, and the deck tells you where it is
-  const dw = w.st === 'gone' ? 99 : Math.hypot(w.x - p.x, w.z - p.z); let nb = 99; for (const b of X.bl) if (b.woke && b.stun <= 0) nb = Math.min(nb, Math.hypot(b.x - p.x, b.z - p.z));
-  S.prox = Math.max(clamp(1 - dw / 13, 0, 1) * .75, X.det * .9, clamp(1 - nb / 5, 0, 1) * .7); S.nearest = Math.min(dw, nb);
+  const dw = w.st === 'gone' ? 99 : Math.hypot(w.x - p.x, w.z - p.z);
+  S.prox = Math.max(clamp(1 - dw / 13, 0, 1) * .75, X.det * .9); S.nearest = dw;
   /* The suit's motion sense: no bearing, only that something is moving and how far. It reads the overhead too. */
   { const dm = w.st === 'gone' ? (w.ov ? Math.hypot(w.ov[0] - p.x, w.ov[1] - p.z) : 99) : dw, mv = dm < 20 && (w.st === 'gone' ? !!w.ov && w.wait < w.wait0 - 1 : w.spd > .4 || w.st === 'drop' || w.st === 'rear');
     X.trk = clamp((X.trk || 0) + (mv ? dt * 3 : -dt * 1.2), 0, 1); if (X.trk > 0) hudDirty = true;
-    if (mv) { X.trkD = dm; X.trkT = (X.trkT || 0) - dt; if (X.trkT <= 0) { X.trkT = lerp(.2, 1.2, dm / 20); if (AU.ctx) fx('beep', { dest: AU.radio, gain: .2, rate: 1.5 }) || tone(AU.radio, now(), .04, 'sine', 1900, 0, .07); } } }
+    X.trkP = (X.trkP === undefined ? 9 : X.trkP) + dt;   // since the last ping: the scope pulses on it
+    if (mv) { X.trkD = dm; X.trkT = (X.trkT || 0) - dt; if (X.trkT <= 0) { X.trkT = lerp(.2, 1.2, dm / 20); X.trkP = 0; if (AU.ctx) fx('beep', { dest: AU.radio, gain: .2, rate: 1.5 }) || tone(AU.radio, now(), .04, 'sine', 1900, 0, .07); } } }
   if (w.spd > .3 && !(w.rig && w.rig.steps)) { w.legT -= dt * Math.max(1.2, w.spd); if (w.legT <= 0) { w.legT = 1.15; const pn = clamp(((w.x - p.x) * Math.cos(p.yaw) + (w.z - p.z) * Math.sin(p.yaw)) / (dw || 1), -1, 1); if (dw < 18 && AU.ctx) sfx.legs(clamp(1 - dw / 18, 0, 1) * .75, pn); } }
-  const target = clamp(.05 + S.prox * S.prox * .38 + (S.burst > 0 ? .25 : 0) + X.cut * .03, 0, 1); S.glitch = lerp(S.glitch, target, 1 - Math.exp(-dt * 8)); S.signal = 1 - S.glitch;
-  X.scanT -= dt; if (X.scanT <= 0) { X.scanT = 1.3; S.scan = [[w.x, w.z]].concat(X.bl.filter(b => b.active).map(b => [b.x, b.z])); hudDirty = true; }
+  const target = clamp(.05 + S.prox * S.prox * .38 + (S.burst > 0 ? .25 : 0), 0, 1); S.glitch = lerp(S.glitch, target, 1 - Math.exp(-dt * 8)); S.signal = 1 - S.glitch;
+  X.scanT -= dt; if (X.scanT <= 0) { X.scanT = 1.3; S.scan = [[w.x, w.z]]; hudDirty = true; }
   shRadio(dt, p, X, dw);
 }
 function shUse(it, p, X) {
@@ -17098,11 +16513,10 @@ function shFire(dt, cmd, p, X) {
       const wide = A.beam ? 1.8 : 1, cyl = (f, rad, h) => { const dx = f.x - p.x, dz = f.z - p.z, al = dx * dir[0] + dz * dir[2]; if (al <= 0) return null; const px = dx - dir[0] * al, pz = dz - dir[2] * al, hy = o[1] + dir[1] * al; return Math.hypot(px, pz) < rad * wide && hy > 0 && hy < h ? { t: al } : null; };
       let best = null, bt = 60, hit;
       if (w.st !== 'gone' && shLos(p.x, p.z, w.x, w.z, false)) { hit = null; try { hit = KEI.hit ? KEI.hit(w.rig, o, dir, A.beam ? .3 : 0) : null; } catch (e) { } hit = hit || cyl(w, .42, 2.3); if (hit && hit.t < bt) { bt = hit.t; best = w; } }
-      for (const b of X.bl) { if (!shLos(p.x, p.z, b.x, b.z, false)) continue; hit = BLK_OK && BLANK.hit ? BLANK.hit(b.rig, o, dir) : cyl(b, .3, 2); if (!hit && A.beam) hit = cyl(b, .3, 2); if (hit && hit.t < bt) { bt = hit.t; best = b; } }
       /* Aboard, nothing is far away: a rocket has not got going by the time it arrives, and the light is at its worst for whatever catches it. */
-      if (best) { const hk = arm === 'gyrojet' ? clamp(.45 + bt * .09, .45, 1.3) : A.beam ? 1.7 : 1; p.hitT = 0; if (AU.ctx) sfx.tick(); if (best === w) { if (w.st !== 'kill' && w.st !== 'drop') { w.stun = 2.2 * hk; w.spd = 0; } } else best.stun = 8 * hk; } } }
+      if (best) { const hk = arm === 'gyrojet' ? clamp(.45 + bt * .09, .45, 1.3) : A.beam ? 1.7 : 1; p.hitT = 0; if (AU.ctx) sfx.tick(); if (w.st !== 'kill' && w.st !== 'drop') { w.stun = 2.2 * hk; w.spd = 0; } } } }
   if (cmd.ability && p.pulses > 0 && p.fireT > 1) { p.pulses--; p.fireT = 0; S.white = .6; hudDirty = true; if (AU.ctx) sfx.pulse(); shNoise(p.x, p.z, 16);
-    if (w.st !== 'gone' && w.st !== 'kill' && Math.hypot(w.x - p.x, w.z - p.z) < 12) w.stun = 5; for (const b of X.bl) if (Math.hypot(b.x - p.x, b.z - p.z) < 12) b.stun = 5; }
+    if (w.st !== 'gone' && w.st !== 'kill' && Math.hypot(w.x - p.x, w.z - p.z) < 12) w.stun = 5; }
 }
 
 // ---------------------------------------------------------------- the Warden
@@ -17181,35 +16595,6 @@ function wardenStep(dt, p, X) {
   return false;
 }
 
-// ---------------------------------------------------------------- the Blanks
-function blanksStep(dt, p, X) {
-  const cp = Math.cos(p.pitch), fx = Math.sin(p.yaw) * cp, fz = -Math.cos(p.yaw) * cp, hid = !!X.hide, hz = 1 / SHT.bHz, safe = hid || p.low;
-  for (const b of X.bl) { const dx = b.x - p.x, dz = b.z - p.z, d = Math.hypot(dx, dz) || 1e-3;
-    if (b.stun > 0) { b.stun -= dt; b.frozen = 1; b.spd = 0; continue; }
-    const dot = (dx * fx + dz * fz) / d, inView = dot > .58 && d < 40 && shLos(p.x, p.z, b.x, b.z, false), lit = X.power > .5 || (p.lamp && !(X.lampCut > 0) && dot > .8 && d < 18);
-    b.seen = inView && lit;
-    // a Blank is a statue until it has been met: seen in the light, or passed close by. After that it comes whenever it is not watched.
-    if (b.active && !b.woke && !b.staged && ((b.seen && d < 14) || (d < 4.5 && shLos(p.x, p.z, b.x, b.z, false)))) { b.woke = 1; b.wokeT = X.t; }
-    b.frozen = b.seen || !b.woke || X.t - b.wokeT < 1.6 ? 1 : 0; b.reach = lerp(b.reach, b.woke && d < 2.6 ? 1 : 0, dt * 5);
-    if (b.seen && b.active && d < 10 && shOnce('blank')) say('NICK (CAPCOM)', 'That is not on her manifest. Keep your light on it and keep looking at it.');
-    if (b.frozen) { b.spd = 0; continue; }
-    b.acc += dt; let moved = false;
-    while (b.acc >= hz) { b.acc -= hz; const v = X.flowP[Math.floor(b.x) + Math.floor(b.z) * SHW]; if (v < 0 || v > 70) break; if (safe && Math.hypot(b.x - p.x, b.z - p.z) < 1.7) break; if (b.staged && Math.hypot(b.x - p.x, b.z - p.z) < 2.3) break;
-      const step = SHT.bSpd * hz; if (v <= 1 && !safe) shSeek(b, p.x, p.z, step, .3, 1); else shFollow(b, X.flowP, step, .3, 1); moved = true;
-      const dn = Math.hypot(b.x - p.x, b.z - p.z); if (dn < 7 && AU.ctx) noise(AU.suit, now(), .03, 'bandpass', 700, 3, clamp(1 - dn / 7, 0, 1) * .35); }
-    b.spd = moved ? SHT.bSpd : b.spd * .5;
-    if (!safe && Math.hypot(b.x - p.x, b.z - p.z) < .78) { if (shCut(b, X, p)) return true; } }
-  return false;
-}
-/* A touch. It does not hurt you: it measures you, and a fresh notch appears on every one of them. */
-function shCut(b, X, p) {
-  X.cut++; S.white = .9; S.burst = 1.2; S.shake = 1; hudDirty = true; if (AU.ctx) { sfx.breach(); sfx.zap(); } selfVoice('hurt', 1);
-  for (const o of X.bl) { o.cut = X.cut / 3; if (o !== b && o.woke) o.wokeT = X.t + 2.4; }
-  if (X.cut >= 3) { S.killer = b; shEnd('cut'); return true; }
-  say('SUIT', X.cut === 1 ? 'CONTACT. IT TOOK A CUT OF YOU. ONE OF THREE.' : 'SECOND CUT. ONE MORE AND THE KEY IS FINISHED.');
-  const o = []; for (let i = 0; i < SHW * SHH; i++) if (X.flowP[i] > 20 && SH.rows[(i / SHW) | 0][i % SHW] === '.') o.push(i);
-  if (o.length) { const i = o[(X.r() * o.length) | 0]; b.x = i % SHW + .5; b.z = ((i / SHW) | 0) + .5; } b.stun = 2.5; return false;
-}
 
 // ---------------------------------------------------------------- the radio aboard
 function shRadio(dt, p, X, dw) {
@@ -17287,11 +16672,8 @@ function shipRender(dt, t, asp) {
       if (WAR_OK) { s.search = w.st === 'search' || (w.st === 'listen' && w.spd < .3) ? 1 : 0; s.rear = w.st === 'rear' ? clamp(1 - w.wait / WCL.rear, .001, 1) : 0; s.drop = w.st === 'drop' ? clamp(w.dropT, .001, 1) : 0;
         if (w.st === 'check' && w.arr) { const l = X.lockers[w.chk]; s.peer = clamp(Math.min(w.peerT / WCL.peerIn, w.wait / .6), .001, 1); s.peerAt = [l.l.x + .5 + l.l.face[0] * .515, 1.47, l.l.z + .5 + l.l.face[1] * .515]; }
         if (X.kill) { s.kill = clamp(X.kill.t / WCL.kill, .001, 1); s.killAt = X.kill.at; s.killFwd = X.kill.fwd; } }
-      KEI.update(w.rig, s, dt, flat0); KEI.emit(B, w.rig, dW > 18 ? 1 : 0);
+      KEI.update(w.rig, s, dt, flat0); { const nk = B.n; KEI.emit(B, w.rig, dW > 18 ? 1 : 0); keiEdge(B, nk, e, clamp(1.2 - dW / 30, .2, 1)); }
       if (w.rig.steps && w.rig.steps.length) { for (const q of w.rig.steps) wOver(X, p, q.x, q.z, .55 + .6 * (q.w || 0)); w.rig.steps.length = 0; } mark(w.stun > 0 ? .4 : .02 + w.alert * .1); } }
-  for (const b of X.bl) { const dB = Math.hypot(b.x - e[0], b.z - e[2]); if (dB > 34) continue;
-    if (BLK_OK) { BLANK.update(b.rig, { x: b.x, z: b.z, heading: b.heading, speed: b.spd, frozen: b.frozen, reach: b.reach, cut: b.cut, look: Math.atan2(e[0] - b.x, -(e[2] - b.z)), stun: Math.max(0, b.stun) }, dt, flat0); BLANK.emit(B, b.rig, dB > 20 ? 1 : 0); }
-    else { const lay = b.stun > 0; B.box(lay ? [b.x, .06, b.z] : [b.x, .95, b.z], [lay ? .9 : .16, 0, 0], [0, lay ? .04 : .95, 0], [0, 0, .03], TL.METAL, .8, 0); } mark(b.stun > 0 ? .3 : 0); }
   if (!S.over && !X.hide && !p.low && !X.burn && !X.kill) { emitGun(B, cam, p, dt); mark(0); }
   /* Two years cold. What was the cabin's air is frost on the panels, and a little of it is still adrift: it shows only
      where the lamp finds it, each crystal turning and catching for an instant. Thicker aft, where she is coldest. */
@@ -17333,8 +16715,7 @@ function shipRender(dt, t, asp) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.fbo); gl.viewport(0, 0, R.sw, R.sh); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   p2Sky(cam, t, asp, 0); p2Cull(R.deck, cam, 46, pitch); p2Depth(R.deck, cam);
   const pw = X.power, flick = pw > 0 && pw < 1 ? (Math.sin(t * 40) > 0 || pw > .8 ? pw : pw * .2) : pw;
-  const cutK = X.lampCut > 0 ? (X.lampCut > 1.2 || X.lampCut < .07 ? (Math.random() < .5 ? .6 : 0) : 0) : 1;
-  const flash = p.lamp ? cutK * (S.prox > .55 && Math.random() < S.prox * .35 ? .2 : 1) * (S.burst > 0 && Math.random() < .5 ? .3 : 1) : 0;
+  const flash = p.lamp ? (S.prox > .55 && Math.random() < S.prox * .35 ? .2 : 1) * (S.burst > 0 && Math.random() < .5 ? .3 : 1) : 0;
   const u = p2World(cam, t, flash * (1 - .4 * flick), [0, .004 + flick * .05, 0]);
   const stS = { reactor: X.bus ? 2 : 1, core: X.core ? 2 : 1, nav: X.core === 2 ? 2 : X.core === 1 ? 1 : 0, valve: X.valve ? 2 : 1, burn: X.burn ? 2 : done3 ? 1 : 0 };
   const Ls = []; for (const l of R.deckInfo.lights || []) { let i; if (l.kind === 'console') { const s = stS[l.station] || 0; i = s === 2 ? l.i : s === 1 ? l.i * 1.5 * (.55 + .45 * Math.sin(5.5 * t)) : 0; } else i = l.kind === 'emg' ? l.i * (1 - flick * .6) : l.i * flick * .68; if (i > .01) Ls.push([l.x, l.y, l.z, l.r, i]); }
@@ -17345,7 +16726,7 @@ function shipRender(dt, t, asp) {
   p2Lights(u, Ls, e);
   p2Static(R.deck, u);
   gl.bindVertexArray(R.dyn.vao); for (const [o, n, s] of smear) { gl.uniform1f(u.uSmear, s); gl.drawArrays(gl.TRIANGLES, o, n); } gl.uniform1f(u.uSmear, 0);
-  const over = S.over === 'taken' || S.over === 'cut';
+  const over = S.over === 'taken';
   return { glitch: over ? clamp(.5 + S.overT * .6, 0, 1) : S.glitch, breath: .5 + .5 * Math.sin(S.breath * 6.283), nosig: over ? clamp((S.overT - 1.6) * 2, 0, 1) : (S.signal < .22 ? .6 : 0),
     fade: screen === 'ending' ? .35 : clamp((X.t - .2) * 2, 0, 1), white: screen === 'ending' ? 0 : S.white, visor: 1, grain: 1, sat: 1, hudOn: screen !== 'ending' };
 }
@@ -17367,34 +16748,64 @@ function shMinimap(u, x0, y0, sz, p, X) {
   if (NASA_IMG.complete && NASA_IMG.naturalWidth) hx.drawImage(NASA_IMG, (x0 + 1.5) * u, (y0 + .9) * u, 9 * u, 7.2 * u);
   hx.letterSpacing = "0px"; hx.font = `500 ${Math.round(5.2 * u)}px ${FONT}`; hx.textAlign = 'left'; hx.fillStyle = '#e8e6de'; hx.fillText('DECK PLAN', (x0 + 12.5) * u, (y0 + 6.4) * u); hx.textAlign = 'right'; hx.fillStyle = C_AMB; hx.fillText('ERV', (x0 + sz - 2) * u, (y0 + 6.4) * u);
 }
+/* The motion sense as an instrument. It has no bearing to give, so what it draws is a range scope: you at the foot of
+   it, a ping going out, and whatever is moving laid right across it as a band at its distance, closing as it closes.
+   The caption lights when it has something, the figures under the scope are how far, and the bar under those fills
+   as it comes. Inside eight metres the whole frame beats with the ping. */
+function shTracker(u, x0, y0, sz, X, txt) {
+  const hd = 9, yb = y0 + hd, ox = (x0 + sz / 2) * u, oy = (yb + 31) * u, Rm = 25.5 * u, RNG = 20, LIT = '#f4f2ec';
+  const a = clamp(X.trk || 0, 0, 1), on = a > 0, d = clamp(X.trkD || RNG, 0, RNG), near = on && d < 8, pg = Math.exp(-(X.trkP === undefined ? 9 : X.trkP) * 5);   // pg: 1 on the ping, dying away before the next
+  hx.save(); hx.fillStyle = 'rgba(8,8,8,.82)'; hx.fillRect(x0 * u, y0 * u, sz * u, (sz + hd) * u);
+  // the scope: range arcs every five metres, and spokes
+  hx.save(); hx.beginPath(); hx.rect(x0 * u, yb * u, sz * u, 32.6 * u); hx.clip();
+  hx.lineWidth = Math.max(1, u * .4); hx.strokeStyle = 'rgba(244,242,236,.24)';
+  for (let k = 1; k <= 4; k++) { hx.beginPath(); hx.arc(ox, oy, Rm * k / 4, Math.PI, 2 * Math.PI); hx.stroke(); }
+  hx.beginPath(); for (let k = 0; k <= 6; k++) { const th = Math.PI + k * Math.PI / 6, c = Math.cos(th), sn = Math.sin(th); hx.moveTo(ox + c * Rm * .25, oy + sn * Rm * .25); hx.lineTo(ox + c * Rm, oy + sn * Rm); } hx.stroke();
+  // the ping going out: slow and faint with nothing about, quick and hard with something
+  { const per = on ? clamp(lerp(.2, 1.2, d / RNG), .2, 1.2) : 2.4, ph = on ? clamp((X.trkP || 0) / per, 0, 1) : (X.t % per) / per;
+    hx.strokeStyle = `rgba(244,242,236,${((on ? .75 : .36) * (1 - ph)).toFixed(3)})`; hx.lineWidth = u * (on ? 1.2 : .8); hx.beginPath(); hx.arc(ox, oy, Math.max(.5, Rm * ph), Math.PI, 2 * Math.PI); hx.stroke(); }
+  // what is moving: a band at its range, with the glow of a tube that is being overdriven
+  if (on) { const r = clamp(d / RNG, .07, 1) * Rm;
+    hx.globalAlpha = a * (.62 + .38 * pg); hx.shadowColor = 'rgba(255,255,255,.95)'; hx.shadowBlur = (3 + 6 * pg) * u; hx.strokeStyle = LIT; hx.lineWidth = (2.4 + 2.4 * pg) * u; hx.beginPath(); hx.arc(ox, oy, r, Math.PI, 2 * Math.PI); hx.stroke();
+    hx.shadowBlur = 0; hx.globalAlpha = 1; }
+  hx.restore();
+  // you, and the sill of the scope
+  hx.strokeStyle = 'rgba(244,242,236,.5)'; hx.lineWidth = Math.max(1, u * .4); hx.beginPath(); hx.moveTo((x0 + 1.5) * u, oy + 1.6 * u); hx.lineTo((x0 + sz - 1.5) * u, oy + 1.6 * u); hx.stroke();
+  hx.fillStyle = '#fff'; hx.beginPath(); hx.moveTo(ox, oy - 2.8 * u); hx.lineTo(ox + 2.2 * u, oy + 1.2 * u); hx.lineTo(ox - 2.2 * u, oy + 1.2 * u); hx.fill();
+  // how far, in figures, and as a bar that fills as it closes
+  hx.globalAlpha = on ? Math.max(.35, a) : .38; txt(on ? String(Math.max(1, Math.round(d))).padStart(2, '0') + ' M' : '-- M', x0 + sz / 2, yb + 44.6, 20, 'center', LIT); hx.globalAlpha = 1;
+  { const N = 10, lit = on ? clamp(Math.ceil((1 - d / RNG) * N), 1, N) : 0, w = (sz - 8) / N;
+    for (let k = 0; k < N; k++) { const f = k < lit; hx.fillStyle = f ? `rgba(244,242,236,${(a * (near ? .55 + .45 * pg : .9)).toFixed(3)})` : 'rgba(244,242,236,.16)'; hx.fillRect((x0 + 4 + k * w) * u, (yb + 48) * u, (w - .9) * u, 3 * u); } }
+  // the caption: a lamp comes on behind it, the way it does behind a name on the loop
+  { const lamp = on ? a * (.72 + .28 * pg) : 0; if (lamp > 0) { hx.globalAlpha = lamp; hx.fillStyle = LIT; hx.fillRect(x0 * u, y0 * u, sz * u, hd * u); hx.globalAlpha = 1; }
+    hx.shadowBlur = 0; hx.letterSpacing = '0px'; hx.font = `500 ${Math.round(5.2 * u)}px ${FONT}`; hx.fillStyle = lamp > .45 ? '#0c0c0c' : '#e8e6de';
+    hx.textAlign = 'left'; hx.fillText('MOTION', (x0 + 2.5) * u, (y0 + 6.4) * u); hx.textAlign = 'right'; hx.fillText(on ? 'CONTACT' : 'SCANNING', (x0 + sz - 2) * u, (y0 + 6.4) * u); }
+  hx.strokeStyle = 'rgba(220,217,208,.75)'; hx.lineWidth = Math.max(1, u * .5); hx.strokeRect(x0 * u, y0 * u, sz * u, (sz + hd) * u); hx.beginPath(); hx.moveTo(x0 * u, (y0 + hd) * u); hx.lineTo((x0 + sz) * u, (y0 + hd) * u); hx.stroke();
+  if (near) { hx.globalAlpha = a * pg; hx.strokeStyle = '#fff'; hx.lineWidth = 2.2 * u; hx.strokeRect((x0 - 1.4) * u, (y0 - 1.4) * u, (sz + 2.8) * u, (sz + hd + 2.8) * u); hx.globalAlpha = 1; }
+  hx.restore();
+}
 function p2Hud(o) {
   const { txt, radio, u, cw, mx, top, gz, p, H } = o;
   if (S.mode === 'home' && S.home.shore) return;
   if (S.mode === 'home') { const h = S.home; if (h.t < 5.2) { hx.globalAlpha = clamp(Math.min(h.t * 1.5 - .6, (5.2 - h.t) * 1.4), 0, 1); txt('NEW YORK', cw / 2, 140, 26, 'center'); txt('MAY 17, 2014', cw / 2, 160, 15, 'center'); hx.globalAlpha = 1; } return; }
-  const X = S.sh;
+  const X = S.sh, RN = clamp(Math.floor((cw - 2 * (mx + 62)) / 4.75), 28, 52);   // the loop is set between the two instruments, however narrow the picture
   if (X.t < 5.8) { hx.fillStyle = `rgba(0,0,0,${clamp((5.8 - X.t) * 1.25, 0, 1)})`; hx.fillRect(0, 0, cw * u, H); hudDirty = true;   // the card is on black; then the dark lifts off the ship
+    if (X.t < 5 && X.arr) return;
     if (X.t < 5) { hx.globalAlpha = clamp(Math.min(X.t * 1.4 - .4, (5 - X.t) * 1.6), 0, 1); txt('ERV ITHACA', cw / 2, 134, 26, 'center'); txt('CALLISTO ORBIT', cw / 2, 154, 15, 'center'); txt('POWERED DOWN 731 DAYS.  CABIN -71 C', cw / 2, 172, 12, 'center', C_BLU); hx.globalAlpha = 1; return; } }
   if (S.over === 'taken') { txt('SIGNAL LOST', cw / 2, 250, 16, 'center'); return; }
-  if (S.over === 'cut') { txt('THE KEY IS FINISHED', cw / 2, 250, 16, 'center'); return; }
   if (S.over) return;
   if (X.hide) { // the locker door: louvres across the view
     hx.fillStyle = '#000'; const gap = 5 * u, pitch = 15 * u, y0 = H * .30, y1 = H * .62; hx.fillRect(0, 0, cw * u, y0); hx.fillRect(0, y1, cw * u, H - y1); for (let y = y0; y < y1; y += pitch) hx.fillRect(0, y + gap, cw * u, pitch - gap);
-    txt(X.w.st === 'check' && X.w.arr && X.w.chk === X.hide.i ? 'KEEP STILL' : 'E  LEAVE', cw / 2, 208, 13, 'center'); radio(232); return; }
-  txt(garbleText(S.crew.short, gz), mx, top, 13, 'left', C_BLU); if (S.mode === 'ship') crewVitals(txt, mx, top + 13, gz, true, true);
-  const sig = Math.round(S.signal * 100); txt(garbleText(sig < 25 ? 'LINK LOST' : `LINK ${sig}%`, gz), cw - mx, top, 13, 'right', C_BLU); const cabT = Math.round(-71 + (X.bus ? Math.min(14, (X.t - (X.busAt || X.t)) / 16) : 0)); txt(garbleText(`CABIN ${cabT} C`, gz), cw - mx, top + 12, 11, 'right', C_BLU); if (S.micOn) txt('MIC OPEN', cw - mx, top + 24, 11, 'right');
-  const nx = shNext(X), dNx = nx ? X.flowP[nx.s.x + nx.s.z * SHW] : -1;
-  txt(garbleText(nx ? nx.say : 'BURN IN PROGRESS', gz * .6), cw / 2, top, 14, 'center', C_AMB); if (nx) txt(garbleText(nx.where + (dNx > 0 ? `   ${dNx} M` : ''), gz * .6), cw / 2, top + 12, 10, 'center', C_BLU);
-  { const rows = [['MAIN BUS', X.bus ? 2 : 0], ['GUIDANCE CORE', X.core === 2 ? 2 : X.core === 1 ? 1 : 0], ['PROPELLANT VALVES', X.valve ? 2 : 0], ['BURN FOR HOME', X.burn ? 2 : 0]], cur = !nx ? -1 : nx.id === 'bus' ? 0 : nx.id === 'core' || nx.id === 'nav' ? 1 : nx.id === 'valve' ? 2 : 3;
-    txt('RETURN PROCEDURE', mx, top + 62, 9, 'left', C_BLU); rows.forEach(([name, d], i) => { hx.globalAlpha = d === 2 ? .45 : i === cur ? 1 : .7; txt(`${d === 2 ? '[X]' : d === 1 ? '[/]' : '[ ]'} ${i + 1}  ${name}`, mx, top + 73 + i * 10, 9, 'left', i === cur ? C_AMB : C_BLU); }); hx.globalAlpha = 1; }
-  hx.fillStyle = 'rgba(236,236,230,.25)'; hx.fillRect(mx * u, 245 * u, 70 * u, 3 * u); hx.fillStyle = '#ececE6'; hx.fillRect(mx * u, 245 * u, 70 * u * p.stam, 3 * u);
-  if (X.cut) txt(`CUT ${X.cut} OF 3`, mx, 241, 12, 'left', C_RED);
-  txt(`ROUNDS ${p.ammo}`, cw - mx, 189, 14, 'right', p.ammo ? C_AMB : C_RED); if (p.pulses > 0) txt(`PULSE ${p.pulses}  [Q]`, cw - mx, 174, 14, 'right', C_AMB);
-  if (X.trk > 0) { hx.globalAlpha = clamp(X.trk * 2, 0, 1); txt(`MOTION ${Math.max(1, Math.round(X.trkD))} M`, cw - mx, 160, 11, 'right', C_AMB); hx.globalAlpha = 1; }
+    shTracker(u, mx, 195, 54, X, txt); txt(X.w.st === 'check' && X.w.arr && X.w.chk === X.hide.i ? 'KEEP STILL' : 'E  LEAVE', cw / 2, 208, 13, 'center'); radio(232, RN); return; }
+  /* Aboard, the helmet shows two instruments and nothing else: the motion sense and the deck plan. What to do next is
+     said on the loop and marked on the plan; a cut is called by the suit when it happens. The rest it keeps to itself. */
+  if (S.micOn) txt('MIC OPEN', cw - mx, top, 11, 'right');
+  shTracker(u, mx, 195, 54, X, txt);
   shMinimap(u, cw - mx - 54, 195, 54, p, X);
   if (S.near) { txt(`HOLD E  ${S.near.label}`, cw / 2, 176, 14, 'center'); if (p.hold > 0 && S.near.id !== 'hide') { hx.fillStyle = 'rgba(236,236,230,.25)'; hx.fillRect((cw / 2 - 50) * u, 182 * u, 100 * u, 4 * u); hx.fillStyle = '#fff'; hx.fillRect((cw / 2 - 50) * u, 182 * u, 100 * u * p.hold, 4 * u); } }
   else { hx.fillStyle = 'rgba(255,255,255,.7)'; hx.fillRect((cw / 2 - .5) * u, 143.5 * u, u, u); }
   if (p.hitT < .1) { hx.strokeStyle = '#fff'; hx.lineWidth = 1.2 * u; hx.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { hx.moveTo((cw / 2 + a * 3) * u, (144 + b * 3) * u); hx.lineTo((cw / 2 + a * 7) * u, (144 + b * 7) * u); } hx.stroke(); }
-  radio(212);
+  radio(212, RN);
 }
 
 /* ================================================================ HOME
@@ -17676,6 +17087,7 @@ function newGame(crewIdx) {
     foes: [], reactor: false, lines: [], spawnT: 40, cr: {}, code: 0, flow: new Int16Array(MW * MH), flowT: 0,
     prints: [], dust: [], brass: [], climb: null, brk: {}, signal: 1, glitch: 0, burstT: 6, burst: 0, freeze: 0, prox: 0, breath: 0, heartT: 0, keiT: 3, scanT: 0, scan: [], shake: 0, white: 0, script: 0, killer: null, launchT: 0, said: {} };
   FOE_KEI.forEach(([x, z], i) => S.foes.push(mkFoe('kei', x, z, -1, i)));
+  S.players[0].ammo = armSpec().n;   // a full load for the sidearm actually carried
   crewSetup(crewIdx);
   buildScript();
 }
@@ -17967,31 +17379,254 @@ function climbStep(dt, cmd, p) {
   if (!C.grabbed && C.y > 2.1 && C.y < 4.8) { let nd = 99; for (const f of S.foes) if (f.kind !== 'crew' && f.stun <= 0) nd = Math.min(nd, Math.hypot(f.x - p.x, f.z - p.z));
     if (nd < 9) { C.grabbed = 1; C.y = Math.max(0, C.y - .9); S.shake = 1; S.burst = .9; if (AU.ctx) { sfx.legs(1, 0); sfx.kei(.9, 0); } say('SUIT', 'SOMETHING HAS THE BOOT.'); selfVoice('hurt', 1); } }
   if (C.y >= LADDER_TOP && !C.top) { C.top = 1; if (AU.ctx) sfx.hatch(); say('NICK (CAPCOM)', 'You are on the porch. Through the hatch. Go.'); }
-  if (C.y >= LADDER_TOP + 1.2) { S.stage = 3; S.launchT = 0; S.rise = 0; S.climb = null; say('ARGUS A-2', 'HATCH SEALED. MAIN ENGINE START'); if (AU.ctx) { NASA.play('lift', 8, 26, { gain: .7, fade: .4, dest: AU.suit }); NASA.play('tli', 0, 6, { gain: .7, dest: AU.radio }); } }
+  if (C.y >= LADDER_TOP + 1.2) { S.stage = 3; S.launchT = 0; S.rise = 0; S.climb = null; say('ARGUS A-2', 'HATCH SEALED. MAIN ENGINE START'); if (AU.ctx) { S.lfA = NASA.play('lift', 8, 26, { gain: .7, fade: .4, dest: AU.suit }); NASA.play('tli', 0, 6, { gain: .7, dest: AU.radio }); } }
 }
 /* The ride out. You are through the hatch and strapped in behind the one window in Argus A-2's cabin, looking
-   back down the valley you crossed. The engine lights, the pad drops away under you, and whatever was on the
-   ladder is left standing on it. You do not go back to the ground. */
-const LAUNCH_HOLD = 1.6, LAUNCH_LEN = 10.5;
+   back down the valley you crossed. The engine lights, the pad drops away under you, and one of the things that
+   was on the ladder does not stay on it. What follows is film (see THE RIDE OUT, AS FILM, below): the window, the
+   plume, and Ithaca. You do not go back to the ground. */
+const LAUNCH_HOLD = 1.6;
 function launchStep(dt, cmd, p) {
-  S.launchT += dt; const u = Math.max(0, S.launchT - LAUNCH_HOLD); S.rise = 2.8 * u * u;
+  S.launchT += dt; const u = Math.max(0, S.launchT - LAUNCH_HOLD), ph = lfPhase(); S.rise = 2.8 * u * u;
   p.x = SHIP.x; p.z = SHIP.z + 4.7; p.vx = p.vz = 0; p.vy = 0; p.air = 0; p.y = groundY(p.x, p.z); p.lift = LADDER_TOP + .15 + S.rise;
   // the seat faces aft down the valley; you can turn your head in the helmet, not your body
   const by = Math.PI, bp = lerp(-.12, -.62, clamp(u / 6, 0, 1)); let oy = p.yaw - by; oy = Math.atan2(Math.sin(oy), Math.cos(oy));
   if (S.launchT < 1.2) { const k = 1 - Math.exp(-dt * 6); oy *= 1 - k; p.pitch = lerp(p.pitch, bp, k); }   // dropping into the seat
   S.seatP = bp; p.yaw = by + clamp(oy, -LOOK_Y, LOOK_Y); p.pitch = clamp(p.pitch + (bp - (S.seatP0 === undefined ? bp : S.seatP0)), bp - LOOK_D, bp + LOOK_U); S.seatP0 = bp;   // strapped in: the head turns, the seat does not
-  S.shake = Math.max(S.shake * .9, u > 0 ? clamp(1.1 - u * .09, .25, 1) : S.launchT / LAUNCH_HOLD * .5);
-  if (AU.ctx) { if (u > 0 && !S.lit) { S.lit = 1; sfx.ignite(1.3); } let m = 0; for (let i = 0; i < 3; i++) { const f = rcsFire(S.launchT + [0, .31, .17][i], i, 7); if (f && f[0]) m |= 1 << i; } for (let i = 0; i < 3; i++) if ((m >> i & 1) && !((S.rm || 0) >> i & 1)) sfx.puff(.7, [-.6, .6, 0][i]); S.rm = m; }
-  if (AU.ctx && Math.floor(S.launchT * 2) !== Math.floor((S.launchT - dt) * 2)) sfx.rumble(.5 + Math.min(1, S.shake) * .5);
+  S.shake = ph === 'orbit' ? Math.max(0, S.shake - dt * 1.4) : Math.max(S.shake * .9, u > 0 ? clamp(1.1 - u * .09, .25, 1) : S.launchT / LAUNCH_HOLD * .5);
+  if (AU.ctx && ph !== 'orbit') { if (u > 0 && !S.lit) { S.lit = 1; sfx.ignite(1.3); } let m = 0; for (let i = 0; i < 3; i++) { const f = rcsFire(S.launchT + [0, .31, .17][i], i, 7); if (f && f[0]) m |= 1 << i; } for (let i = 0; i < 3; i++) if ((m >> i & 1) && !((S.rm || 0) >> i & 1)) sfx.puff(.7, [-.6, .6, 0][i]); S.rm = m; }
+  if (AU.ctx && ph !== 'orbit' && Math.floor(S.launchT * 2) !== Math.floor((S.launchT - dt) * 2)) sfx.rumble(.5 + Math.min(1, S.shake) * .5);
   // the ones that were behind you come in under the engine and stop at the foot of the ladder
-  for (const f of S.foes) { if (f.kind === 'crew') continue; const ox = f.x, oz = f.z, dx = SHIP.x - f.x, dz = SHIP.z + 7.5 - f.z, d = Math.hypot(dx, dz);
+  if (ph !== 'orbit') for (const f of S.foes) { if (f.kind === 'crew') continue; const ox = f.x, oz = f.z, dx = SHIP.x - f.x, dz = SHIP.z + 7.5 - f.z, d = Math.hypot(dx, dz);
     if (f.stun > 0) f.stun -= dt; else if (d > 2.5 + (f.seed % 5) * .8) { moveCircle(f, dx / d * 3.4 * dt, dz / d * 3.4 * dt, .35); const th = Math.atan2(dx, -dz); f.heading += Math.atan2(Math.sin(th - f.heading), Math.cos(th - f.heading)) * Math.min(1, dt * 5); f.active = true; }
     f.spd = lerp(f.spd, Math.hypot(f.x - ox, f.z - oz) / dt, dt * 8); f.alert = lerp(f.alert, 1, dt); }
-  S.white = clamp((S.launchT - (LAUNCH_LEN - 2.2)) / 2.2, 0, 1); S.glitch = lerp(S.glitch, .12, dt * 2); S.signal = 1 - S.glitch; S.prox = 0;
+  S.white = Math.max(0, S.white - dt * 1.5); S.burst = Math.max(0, (S.burst || 0) - dt); S.glitch = lerp(S.glitch, S.burst > 0 ? .6 : .12, dt * (S.burst > 0 ? 12 : 2)); S.signal = 1 - S.glitch; S.prox = 0;
   dustStep(dt); brassStep(dt);
-  if (S.launchT > LAUNCH_LEN) return afterLaunch();
+  lfStep(dt);
+  if (S.launchT > LF.CUT + LF.EXT + LF.ORB) return afterLaunch();
 }
-function afterLaunch() { return shipBegin(); }
+/* You have just been shown her from outside and told what she is, so the card is not put up a second time: the dark lifts and you are in the lock. */
+function afterLaunch() { shipBegin(); const X = S.sh; X.arr = 1; X.t = 4.3; X.said.n1 = 1; }
+/* ================================================================ THE RIDE OUT, AS FILM
+   The way from the ladder to the lock is told in three shots, so that nobody has to guess what happened in between.
+     CABIN    You are strapped in behind the window. The engine lights. Something that came up the ladder after you
+              lands on the glass, beats on it with its key, and loses its hold. The pane holds.
+     OUTSIDE  A camera riding up beside her. It goes down the hull, is drawn in under the bell, and the plume takes it:
+              carried off down the jet and stripped as it goes, the limbs first, until only the key is left to fall.
+     ORBIT    ERV Ithaca, parked cold round Callisto for two years, not a light on her. Argus closes on the lock in
+              her starboard side and docks. The card and the loop say what she is before you are put inside her. One
+              thing about her is wrong, and it is small: a window by the lock is broken, from the inside.
+   Then the cut to the inside. Every time here is on S.launchT. */
+const LF = { HIT: 3.0, S1: 3.95, S2: 4.8, SLIP: 5.55, CUT: 6.4, EXT: 6.4, FRY: 1.75, REL: 3.2, ORB: 14.8, DOCK: 11.4 };   // in the cabin: it lands, strikes twice, slips; the cut outside. Outside (from the cut): how long, when the plume has it, when the camera lets her go. In orbit (from that cut): how long, and the dock
+const LFK = { sc: 1.15, a0: 0, b0: .5, hd: 0, off: -.45 };       // how it sits on the pane: its size, where its body is (to the right, up the glass), which way it faces, how close it crouches to the glass
+const LF_O = [0, 2600, 0];                                        // where the orbit shot is staged: a piece of sky with nothing of the valley in it
+const LF_DIR = [.559, .829];                                      // out from her axis through the cabin window it was on
+const LF_CA = 1 / Math.hypot(1, .178), LF_SA = .178 * LF_CA;      // the lean of the pane (the cabin's own cant)
+const ITH_AT = [0, 0, -95], ITH_DOCK = [22, 0, 18.3];   // Ithaca in that sky, and the face of her lock in her own frame
+let ITH_MESH = null, ORB_MOON = null;
+const lfPhase = () => S.launchT < LF.CUT ? 'cab' : S.launchT < LF.CUT + LF.EXT ? 'ext' : 'orbit';
+const lfState = () => S.lf || (S.lf = { rig: null, lk: null });
+const lfLook = (e, tg, asp, fov, sh) => { const d = V3.sub(tg, e); return mat(Math.atan2(d[0], -d[2]) + (Math.random() - .5) * sh, Math.atan2(d[1], Math.hypot(d[0], d[2])) + (Math.random() - .5) * sh, e, asp, fov); };
+/* a point on the cabin window, in the world: a to the right, b up the glass, d out through it (metres) */
+const lfPane = (c, a, b, d) => { const y = .065 + b * LF_CA + d * LF_SA, z = -.585 + b * LF_SA - d * LF_CA; return [c.e[0] + c.r[0] * a + c.up[0] * y - c.f[0] * z, c.e[1] + c.r[1] * a + c.up[1] * y - c.f[1] * z, c.e[2] + c.r[2] * a + c.up[2] * y - c.f[2] * z]; };
+
+/* What happens, and when: the blows, the lines on the loop, the cuts. */
+function lfStep(dt) {
+  lfState(); const t = S.launchT, at = T => t >= T && t - dt < T, C0 = LF.CUT, O0 = LF.CUT + LF.EXT;
+  if (at(LF.HIT)) { S.shake = 1.6; S.burst = .7; S.white = Math.max(S.white, .2); say('SUIT', 'IMPACT ON THE CABIN WINDOW. SOMETHING IS ON THE HULL.'); if (AU.ctx) { sfx.touchdown(.7); sfx.kei(1, 0); sfx.legs(1, 0); } }
+  for (const T of [LF.S1, LF.S2]) if (at(T)) { S.shake = 1.3; S.burst = .4; if (AU.ctx) { sfx.touchdown(.5); sfx.legs(.9, 0); } }   // the key on the pane: it holds
+  if (at(LF.SLIP) && AU.ctx) { sfx.legs(.8, 0); sfx.kei(.6, 0); }
+  if (at(C0)) { S.lines = []; S.shake = .3; S.burst = 0; }
+  if (at(C0 + LF.FRY)) { S.shake = .9; S.white = Math.max(S.white, .1); if (AU.ctx) { sfx.zap(); sfx.kei(1, 0); } }
+  if (at(C0 + LF.FRY + 1.9)) say('NICK (CAPCOM)', 'It went into your plume. It is gone. You are clear of the surface.');
+  if (at(O0)) { S.lines = []; S.shake = 0; S.white = 0; if (S.lfA) { try { S.lfA.stop(.5); } catch (e) { } S.lfA = null; } }
+  if (at(O0 + 1.5)) say('NICK (CAPCOM)', 'That is Ithaca. Parked cold round Callisto for two years. No power, no air, and nobody aboard.');
+  if (at(O0 + LF.DOCK)) { S.shake = .55; if (AU.ctx) { sfx.hatch(); sfx.touchdown(.4); } say('ARGUS A-2', 'CAPTURE. HARD DOCK WITH ITHACA.'); }
+  if (t >= C0) hudDirty = true;
+}
+
+/* ---------------------------------------------------------------- the cabin: what is on the window */
+/* The thing on the glass. It is posed standing on a flat plane, and that plane is then laid on the outside of the pane:
+   its x to your right, its z up the window, its y out into the vacuum. Whatever would come through the glass is
+   pressed flat against it instead, which is what a body thrown at a window does. */
+function lfEmitCab(B, cab, dt, smear) {
+  const K = lfState(), t = S.launchT; if (t < LF.HIT - .3 || t >= LF.CUT) return;
+  const rig = K.rig || (K.rig = KEI.create(4117)), ts = t - LF.SLIP;
+  let off = 0, b0 = LFK.b0, a0 = LFK.a0, spd = .6;                 // off: how far it stands off the pane (negative: thrown flat on it)
+  if (t < LF.HIT) { const k = (LF.HIT - t) / .3; off = 2.6 * k; b0 += 1.1 * k; spd = 4; }
+  else { for (const T of [LF.HIT, LF.S1, LF.S2]) { const q = t - T; if (q >= 0) off = Math.min(off, -.5 * Math.exp(-q * 5.5)); else if (q > -.28) off = Math.max(off, .32 * Math.sin((q + .28) / .28 * Math.PI / 2)); }   // it rears off the pane, and comes down on it
+    a0 += .03 * Math.sin(t * 9.1) + .02 * Math.sin(t * 23); b0 += .025 * Math.sin(t * 7.3); spd = 1.5 + 1.2 * Math.pow(Math.sin(t * 5), 2); }
+  if (ts > 0) { b0 -= .5 * ts + 3.6 * ts * ts; off += .9 * ts * ts; a0 += .25 * ts; spd = 5; }   // its hold goes: down the glass and away
+  const n0 = B.n; KEI.update(rig, { x: 0, z: 0, heading: LFK.hd + (ts > 0 ? .9 * ts : .12 * Math.sin(t * 3.1)), speed: spd, scale: LFK.sc, stun: 0, alert: 1, active: true, open: 0, dup: true, charge: 0 }, dt, flat0); KEI.emit(B, rig, 0);
+  const d = B.d, R = cab.r, U = cab.up, F = cab.f, e = cab.e;
+  for (let i = n0; i < B.n; i++) { const o = i * STRIDE, x = d[o], y = d[o + 1], z = d[o + 2], nx = d[o + 6], ny = d[o + 7], nz = d[o + 8];
+    const b = b0 + z, dd = .034 + Math.max(0, y + off + LFK.off), vx = a0 + x, vy = .065 + b * LF_CA + dd * LF_SA, vz = -.585 + b * LF_SA - dd * LF_CA, my = nz * LF_CA + ny * LF_SA, mz = nz * LF_SA - ny * LF_CA;
+    d[o] = e[0] + R[0] * vx + U[0] * vy - F[0] * vz; d[o + 1] = e[1] + R[1] * vx + U[1] * vy - F[1] * vz; d[o + 2] = e[2] + R[2] * vx + U[2] * vy - F[2] * vz;
+    d[o + 6] = R[0] * nx + U[0] * my - F[0] * mz; d[o + 7] = R[1] * nx + U[1] * my - F[1] * mz; d[o + 8] = R[2] * nx + U[2] * my - F[2] * mz;
+    d[o + 10] += .1; }                                              // the cabin floods find its underside through the glass
+  keiEdge(B, n0, e, .8); smear.push([n0, B.n - n0, .1]);
+}
+
+/* ---------------------------------------------------------------- outside: down the hull and into the plume */
+function lfExt(at) {
+  const t = at === undefined ? S.launchT : at, te = t - LF.CUT, u = Math.max(0, t - LAUNCH_HOLD), base = groundY(SHIP.x, SHIP.z) + 2.8 * u * u, q = te - LF.FRY, yF = 13.2 - 1.2 * LF.FRY - 3.42 * LF.FRY * LF.FRY;
+  // she is pulling away from it at her own acceleration and the moon's: it goes down her side, is drawn in under the bell, and then the plume has it
+  const yr = q < 0 ? 13.2 - 1.2 * te - 3.42 * te * te : yF - 6 * q - 34 * q * q, rr = q < 0 ? lerp(3.9, .5, smooth((7.6 - yr) / 6.6)) : .5 + .3 * Math.sin(q * 9) * Math.min(1, q * 3);   // once the jet has it, it goes the way the jet is going, and fast
+  return { te, q, base, yr, p: [SHIP.x + LF_DIR[0] * rr, base + yr, SHIP.z + LF_DIR[1] * rr] };
+}
+function lfExtCam(asp, dt) {
+  const K = lfState(), E = lfExt(), te = E.te, uR = LF.CUT + LF.REL - LAUNCH_HOLD, vR = 5.6 * uR, q = E.q, ship = [SHIP.x, E.base + 5, SHIP.z];
+  const cb = te < LF.REL ? E.base : groundY(SHIP.x, SHIP.z) + 2.8 * uR * uR + vR * (1 - Math.exp(-(te - LF.REL) * .9)) / .9;   // she is followed up while there is something on her, and then let go
+  // out on the side it came off, so that it is seen against her hull and not against the sky
+  const e = [SHIP.x + 4 - te * .6, cb + lerp(12.8, 3.6, smooth(te / 1.9)), SHIP.z + 16];
+  let tg = ship, rate = 3.5;
+  if (q < 0) { tg = [lerp(SHIP.x, E.p[0], .7), E.p[1] + .4, lerp(SHIP.z, E.p[2], .7)]; rate = 9; }                       // it, all the way down her and into the plume
+  else { tg = V3.lerp([SHIP.x, E.base - 1 - 14 * Math.min(q, .7), SHIP.z], ship, smooth((q - .85) / 1.0)); rate = 6; }   // down the jet after it for as long as there is anything to follow; then her, going
+  K.lk = K.lk && K.lkPh === 'ext' ? V3.lerp(K.lk, tg, 1 - Math.exp(-dt * rate)) : tg; K.lkPh = 'ext';
+  return lfLook(e, K.lk, asp, te < LF.REL ? lerp(.74, .92, smooth((te - 1.1) / .9)) : lerp(.92, .58, smooth((te - LF.REL) / 2.6)), .006 + S.shake * .02);
+}
+/* What a rocket plume does to something that falls into it. Nothing explodes. The jet is moving at kilometres a second
+   and it is hot: the thing is carried off down it faster than it could ever fall, spun, and stripped as it goes. What is
+   thin and far from the body heats first and is torn off first, the limbs before the trunk, each piece glowing and
+   shrinking as it is carried away, so that for half a second it is a burning shape with a tail and after that it is not
+   there. The key is metal. It does not burn; it comes out of the far end of the jet dull red and turning, and falls. */
+function lfEmitExt(B, cam, dt, smear) {
+  const K = lfState(), E = lfExt(), q = E.q, te = E.te, t = S.launchT, SC = 1.45; if (q > 1.7) return;
+  const rig = K.rig || (K.rig = KEI.create(4117)), n0 = B.n, loose = clamp(te * 1.6 - .2, 0, 1);
+  KEI.update(rig, { x: 0, z: 0, heading: 0, speed: 4.5, scale: SC, stun: 0, alert: 1, active: true, open: 0, dup: true, charge: 0 }, dt, (x, z) => -loose * (.55 + .5 * Math.sin(x * 2.1 + t * 17) * Math.cos(z * 1.7 - t * 13))); KEI.emit(B, rig, 0);
+  // its frame: belly to the hull and head down as it goes down her, then end over end, and hard over once the jet has it
+  const up0 = [LF_DIR[0], 0, LF_DIR[1]], bk0 = [0, 1, 0], rt = V3.cross(up0, bk0), ph = 7 * Math.pow(Math.max(0, te - .55), 2) + (q > 0 ? 13 * q : 0), c = Math.cos(ph), sn = Math.sin(ph);
+  const ey = [up0[0] * c + bk0[0] * sn, up0[1] * c + bk0[1] * sn, up0[2] * c + bk0[2] * sn], ez = [bk0[0] * c - up0[0] * sn, bk0[1] * c - up0[1] * sn, bk0[2] * c - up0[2] * sn];
+  const P = E.p, hC = .85 * SC, d = B.d, RM = 2.2 * SC, cool = Math.exp(-Math.max(0, q - .95) * 2.2);
+  for (let i = n0; i + 2 < B.n; i += 3) { const o0 = i * STRIDE; let mx = 0, my = 0, mz = 0;
+    for (let k = 0; k < 3; k++) { const o = o0 + k * STRIDE, x = d[o], y = d[o + 1] - hC, z = d[o + 2], nx = d[o + 6], ny = d[o + 7], nz = d[o + 8]; mx += x; my += y; mz += z;
+      d[o] = P[0] + rt[0] * x + ey[0] * y + ez[0] * z; d[o + 1] = P[1] + rt[1] * x + ey[1] * y + ez[1] * z; d[o + 2] = P[2] + rt[2] * x + ey[2] * y + ez[2] * z;
+      d[o + 6] = rt[0] * nx + ey[0] * ny + ez[0] * nz; d[o + 7] = rt[1] * nx + ey[1] * ny + ez[1] * nz; d[o + 8] = rt[2] * nx + ey[2] * ny + ez[2] * nz; }
+    if (q <= 0) continue;
+    // where this piece of it is on the body decides how soon it is hot and how long it lasts
+    const metal = d[o0 + 5] === TL.METAL, rn = clamp(Math.hypot(mx, my, mz) / 3 / RM, 0, 1), h1 = hsh(i, 3), h2 = hsh(i, 7), heat = clamp(q / (.07 + .55 * (1 - rn)), 0, 1), td = metal ? 99 : .08 + .68 * (1 - rn) + .16 * h1;
+    if (q < td) { const em = metal ? 2.0 * heat * heat * cool : 3.8 * heat * heat, dim = metal ? 1 - .5 * heat : 1 - .8 * heat; for (let k = 0; k < 3; k++) { const o = o0 + k * STRIDE; d[o + 9] *= dim; d[o + 10] += em; } continue; }
+    const a = q - td, life = .32 + .5 * h2, o1 = o0 + STRIDE, o2 = o1 + STRIDE;
+    if (a >= life) { d[o1] = d[o2] = d[o0]; d[o1 + 1] = d[o2 + 1] = d[o0 + 1]; d[o1 + 2] = d[o2 + 2] = d[o0 + 2]; continue; }   // burnt out: nothing of it is left to draw
+    // torn off: carried down the jet ahead of the body, spreading a little, glowing and shrinking as it goes
+    const k1 = 1 - a / life, cx = (d[o0] + d[o1] + d[o2]) / 3, cy = (d[o0 + 1] + d[o1 + 1] + d[o2 + 1]) / 3, cz = (d[o0 + 2] + d[o1 + 2] + d[o2 + 2]) / 3, ox = (h1 - .5) * 9 * a, oy = -(9 * a + 48 * a * a), oz = (h2 - .5) * 9 * a, em = 3.8 * k1 * Math.sqrt(k1) + .15;
+    for (let k = 0; k < 3; k++) { const o = o0 + k * STRIDE; d[o] = cx + (d[o] - cx) * k1 + ox; d[o + 1] = cy + (d[o + 1] - cy) * k1 + oy; d[o + 2] = cz + (d[o + 2] - cz) * k1 + oz; d[o + 9] *= .2; d[o + 10] += em; } }
+  smear.push([n0, B.n - n0, q > 0 ? .22 : .08]);
+  // the gas piles up white on the side of it that faces the bell, for as long as there is a body there to stop it
+  if (q > 0 && q < .65) { const n1 = B.n; gasPuff(B, cam, [P[0], P[1] + .9, P[2]], 1.1 + 2.2 * q, .8 + 1.4 * q, 2.6 * (1 - q / .65), .3 + q); smear.push([n1, B.n - n1, 0]); }
+}
+
+/* ---------------------------------------------------------------- orbit: Ithaca, the moon under her, and Argus coming in
+   ERV Ithaca from outside, a hundred and thirty metres of her: the bow and flight deck, the pressure hull you will be
+   walking through, a neck, the tank farm on its truss, the reactor behind its shield with the radiators standing off
+   it, and the engines. Bow to +x, starboard (where her lock is) to +z, in metres. Built once. Nothing on her is lit. */
+function ithacaBuild() {
+  const G = makeBatch(140000), r = mulberry(731), WH = TL.WHITE, DK = TL.DARK, ME = TL.METAL, UVF = [.46, .46, .54, .54];   // a panel is one flat tone: the layer is not stretched across twenty metres of hull
+  const face = (a, b, c, d, out, lay, sh) => { const n = V3.cross(V3.sub(b, a), V3.sub(d, a)); if (V3.dot(n, out) < 0) G.quad(a, d, c, b, lay, sh, 0, UVF); else G.quad(a, b, c, d, lay, sh, 0, UVF); };
+  // an eight-sided section at x: half-width w, half-height h, corners cut by c
+  const sect = (x, w, h, c) => [[x, h, -w + c], [x, h, w - c], [x, h - c, w], [x, -h + c, w], [x, -h, w - c], [x, -h, -w + c], [x, -h + c, -w], [x, h - c, -w]];
+  const skin = (A, Q, lay, sh, vary) => { for (let k = 0; k < 8; k++) { const k1 = (k + 1) & 7; face(A[k], Q[k], Q[k1], A[k1], [0, A[k][1] + A[k1][1], A[k][2] + A[k1][2]], lay, sh * (1 - vary + 2 * vary * r())); } };
+  const cap = (A, dx, lay, sh) => { const c = [A[0][0], 0, 0]; for (let k = 0; k < 8; k++) { const a = A[k], b = A[(k + 1) & 7], n = V3.cross(V3.sub(a, c), V3.sub(b, c)); if (n[0] * dx > 0) G.tri(c, a, b, lay, sh, 0); else G.tri(c, b, a, lay, sh, 0); } };
+  const pipe = (a, b, rad, lay, sh) => G.seg(a, b, rad, rad, 5, lay === undefined ? ME : lay, sh || 1, 0, false);
+  const box = (c, hx, hy, hz, lay, sh) => G.box(c, [hx, 0, 0], [0, hy, 0], [0, 0, hz], lay, sh, 0);
+  const HW = 16, HH = 7, HC = 4, X0 = 10, X1 = 48, BAY = 4.75, XS = []; for (let k = 0; k <= 8; k++) XS.push(X0 + k * BAY);
+  /* ---- the pressure hull in bays, a frame standing proud between each pair; housings and hatches on her back and her belly */
+  for (let i = 0; i < XS.length; i++) { if (i + 1 < XS.length) skin(sect(XS[i] + .2, HW, HH, HC), sect(XS[i + 1] - .2, HW, HH, HC), WH, .9, .1); skin(sect(XS[i] - .2, HW + .22, HH + .22, HC + .09), sect(XS[i] + .2, HW + .22, HH + .22, HC + .09), ME, 1.1, .05); }
+  for (let k = 0; k < 46; k++) { const x = X0 + 1.5 + r() * (X1 - X0 - 3), z = (r() - .5) * 21, hx = .5 + r() * 1.6, hz = .5 + r() * 1.4, hy = .08 + r() * r() * .7, sy = k % 5 ? 1 : -1; box([x, sy * (HH + hy), z], hx, hy, hz, r() < .25 ? DK : ME, .7 + r() * .4); }
+  for (const sy of [-1, 1]) for (const z of [-7.5, 7.5]) pipe([X0 + .5, sy * (HH + .18), z], [X1 - .5, sy * (HH + .18), z], .16, ME, 1.15);
+  /* ---- the bow: the flight deck glazing across it, dark; a probe, and two whips */
+  { const b0 = sect(X1 + .2, HW, HH, HC), b1 = sect(X1 + 5.5, 12, 5.6, 3.2), b2 = sect(X1 + 12, 6.5, 3.6, 2); skin(b0, b1, WH, .9, .06); skin(b1, b2, WH, .86, .06); cap(b2, 1, WH, .8);
+    for (let k = -3; k <= 3; k++) face([X1 + 12.03, 2.7, k * 1.7 - .68], [X1 + 12.03, 2.7, k * 1.7 + .68], [X1 + 12.03, 1.0, k * 1.7 + .68], [X1 + 12.03, 1.0, k * 1.7 - .68], [1, 0, 0], DK, .16);
+    G.seg([X1 + 12, -1, 0], [X1 + 16.5, -1, 0], .55, .22, 8, ME, 1.1, 0, true); pipe([X1 + 8, 4.6, 3], [X1 + 9.5, 12, 3.6], .06); pipe([X1 + 8, 4.6, -3], [X1 + 9.5, 10.5, -3.8], .06); }
+  /* ---- aft of the hull: the neck, and the spine the tanks hang on: four longerons, a frame every five metres, a brace across every bay */
+  cap(sect(X0 - .2, HW, HH, HC), -1, WH, .7); skin(sect(X0 - .25, 9, 5, 2.6), sect(4, 7.2, 4.2, 2.2), ME, 1.0, .08); cap(sect(4, 7.2, 4.2, 2.2), -1, ME, .7);
+  { const Q = [[3, 3], [3, -3], [-3, -3], [-3, 3]], xa = 4, xb = -36; for (const q of Q) pipe([xa, q[0], q[1]], [xb, q[0], q[1]], .22, ME, 1.05);
+    for (let x = xa, k = 0; x >= xb; x -= 5, k++) for (let j = 0; j < 4; j++) { const a = Q[j], b = Q[(j + 1) & 3]; pipe([x, a[0], a[1]], [x, b[0], b[1]], .14, ME, 1); if (x - 5 >= xb) pipe([x, a[0], a[1]], [x - 5, b[0], b[1]], .09, ME, .95); }
+    pipe([xa, 0, 0], [xb, 0, 0], .7, ME, .9); pipe([xa, 1.4, .9], [xb, 1.4, .9], .2, DK, .8); pipe([xa, -1.2, -1.1], [xb, -1.2, -1.1], .26, ME, 1.1); }
+  /* ---- the tank farm: eight spheres strapped to the spine in pairs, each with its band, its caps and its feed; bottles between them */
+  for (const x of [-2.5, -11.5, -20.5, -29.5]) for (const sz of [-1, 1]) { const z = sz * 10.4, R0 = 6.1; G.ball([x, 0, z], [R0, 0, 0], [0, R0, 0], [0, 0, R0], WH, .86 + r() * .1, 0, 18, 12);
+    G.seg([x, -.4, z], [x, .4, z], R0 + .06, R0 + .06, 18, DK, .8, 0, false); G.seg([x - .4, 0, z], [x + .4, 0, z], R0 + .06, R0 + .06, 18, ME, 1.1, 0, false);
+    for (const sy of [-1, 1]) G.seg([x, sy * (R0 - .15), z], [x, sy * (R0 + .5), z], 1.1, .7, 8, ME, 1.1, 0, true);
+    pipe([x, 0, sz * 3], [x, 0, sz * 4.4], .5, ME, 1); pipe([x + 2, 2.2, sz * 3], [x + 2, 3.4, sz * 5.6], .16, ME, 1.1); pipe([x - 2, -2.2, sz * 3], [x - 2, -3.4, sz * 5.6], .16, DK, .9); }
+  for (const x of [-7, -16, -25]) for (const sy of [-1, 1]) { G.ball([x, sy * 6.6, 0], [3.2, 0, 0], [0, 2.3, 0], [0, 0, 2.3], ME, 1.05, 0, 12, 8); pipe([x, sy * 3, 0], [x, sy * 4.4, 0], .3, ME, 1); }
+  /* ---- the reactor: a shadow shield across the spine, the drum behind it, and four radiators standing off it on booms */
+  G.seg([-36, 0, 0], [-37.4, 0, 0], 10.5, 10.5, 20, ME, .85, 0, true); G.seg([-37.4, 0, 0], [-51, 0, 0], 5.6, 5.6, 16, ME, .8, 0, true);
+  for (const x of [-40, -43.5, -47]) G.seg([x - .3, 0, 0], [x + .3, 0, 0], 5.95, 5.95, 16, DK, .8, 0, false);
+  for (const sy of [-1, 1]) { pipe([-39, sy * 5.4, 0], [-39, sy * 9.4, 0], .4); pipe([-49, sy * 5.4, 0], [-49, sy * 9.4, 0], .4); pipe([-51.5, sy * 9.4, 0], [-36.5, sy * 9.4, 0], .28); pipe([-51.5, sy * 33, 0], [-36.5, sy * 33, 0], .16);
+    for (let k = 0; k < 7; k++) { const x = -50.4 + k * 2.1; box([x, sy * 21.2, 0], .96, 11.6, .07, k & 1 ? DK : ME, k & 1 ? .85 : 1.2); pipe([x, sy * 9.5, 0], [x, sy * 33, 0], .07, ME, 1.2); }
+    for (const z of [-1, 1]) { pipe([-44, sy * 3.6, z * 3.6], [-44, sy * 8.4, z * 13], .3); box([-44, sy * 9.2, z * 14.6], 5.2, .07, 5.6, DK, .9); pipe([-49.2, sy * 9.3, z * 14.6], [-38.8, sy * 9.3, z * 14.6], .1, ME, 1.2); } }
+  /* ---- the engines: the thrust structure, one big bell and four round it, each on its struts */
+  skin(sect(-51, 6.4, 6.4, 3.2), sect(-56.5, 9.6, 9.6, 4.6), ME, .9, .08); cap(sect(-56.5, 9.6, 9.6, 4.6), -1, DK, .5);
+  { const bell = (y, z, x0, x1, r0, r1) => { G.seg([x0, y, z], [x1, y, z], r0, r1, 18, DK, 1.5, 0, false); G.seg([x0 - .1, y, z], [x1 + .1, y, z], r0 * .9, r1 * .94, 18, DK, .2, 0, false); for (const k of [.35, .7]) { const x = lerp(x0, x1, k), rr = lerp(r0, r1, k) + .08; G.seg([x - .12, y, z], [x + .12, y, z], rr, rr, 18, ME, 1.2, 0, false); } G.seg([x0 + 1.6, y, z], [x0, y, z], r0 * 1.5, r0, 10, ME, 1, 0, false); };
+    bell(0, 0, -56.5, -70, 1.7, 5.2); for (const sy of [-1, 1]) for (const sz of [-1, 1]) { bell(sy * 6.1, sz * 6.1, -56.5, -66, 1.2, 3.5); pipe([-56.5, sy * 2, sz * 2], [-60, sy * 5.2, sz * 5.2], .18); pipe([-56.5, sy * 8.6, sz * 8.6], [-59.5, sy * 6.6, sz * 6.6], .18); } }
+  /* ---- both her sides: two rows of dead windows, a handrail under each, pipe runs along the knuckle, a jet block at each end */
+  for (const sz of [-1, 1]) { const FZ = sz * (HW + .03);
+    for (let i = 0; i + 1 < XS.length; i++) for (const ox of [.85, 2.375, 3.9]) { const xc = XS[i] + ox; if (sz > 0 && Math.abs(xc - ITH_DOCK[0]) < 3.3) continue; for (const y of [1.25, -2.05]) if (!(sz > 0 && y > 0 && Math.abs(xc - (ITH_DOCK[0] - 4.7)) < .6)) face([xc - .45, y + .8, FZ], [xc + .45, y + .8, FZ], [xc + .45, y, FZ], [xc - .45, y, FZ], [0, 0, sz], DK, .15); }
+    for (const y of [.95, -2.35]) pipe([X0 + .6, y, sz * (HW + .3)], [X1 - .6, y, sz * (HW + .3)], .05, ME, 1.3);
+    for (const [y, rad] of [[-3.25, .2], [-3.75, .13], [3.4, .15]]) pipe([X0 + .4, y, sz * (HW + .28 - Math.max(0, Math.abs(y) - 3))], [X1 - .4, y, sz * (HW + .28 - Math.max(0, Math.abs(y) - 3))], rad, y < -3.5 ? DK : ME, 1.1);
+    for (const x of [X0 + 2.4, X1 - 2.4]) { box([x, -.2, sz * (HW + .5)], .8, .8, .5, ME, 1.0); for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) G.seg([x + d[0] * .8, -.2 + d[1] * .8, sz * (HW + .6)], [x + d[0] * 1.5, -.2 + d[1] * 1.5, sz * (HW + .6)], .14, .3, 6, DK, 1.2, 0, false); } }
+  /* ---- the one thing wrong with her, and it is small: the window aft of the lock is out. It went outward. The frame is
+     bent, the plating round it is crazed, there is glass still standing in one corner, and three scores run from it down
+     toward the lock, as from something that came out and went along her side. Nobody on the loop mentions it. */
+  { const FZ = HW + .05, wx = ITH_DOCK[0] - 4.7, wy = 1.65, rr = mulberry(77), P = (a, b, o) => [wx + a, wy + b, FZ + (o || 0)];
+    const hole = []; for (let k = 0; k < 11; k++) { const a = k / 11 * 6.283, q = (.52 + .34 * rr()) * (k % 2 ? 1.25 : .8); hole.push([Math.cos(a) * q * 1.15, Math.sin(a) * q * .95]); }
+    for (let k = 0; k < 11; k++) { const a = hole[k], b = hole[(k + 1) % 11]; G.tri(P(0, 0, .02), P(a[0], a[1], .02), P(b[0], b[1], .02), DK, .03, 0); }                    // the dark where the pane was
+    for (let k = 0; k < 11; k += 2) { const a = hole[k], b = hole[(k + 1) % 11]; G.tri(P(a[0], a[1], .03), P(b[0], b[1], .03), P((a[0] + b[0]) * .62, (a[1] + b[1]) * .62, .32 + .3 * rr()), ME, 1.5, 0); }   // the frame, torn and standing out from her
+    for (let k = 0; k < 6; k++) { let a = k / 6 * 6.283 + rr() * .7, x0 = Math.cos(a) * .7, y0 = Math.sin(a) * .6; for (let j = 0, n = 2 + (rr() * 3 | 0); j < n; j++) { const l = .3 + rr() * .5; a += (rr() - .5) * 1.1; const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l, w = .016 * (1 - j / n) + .008, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+        if (Math.abs(y1 + wy) < 2.85) face(P(x0 + nx, y0 + ny, .01), P(x1 + nx, y1 + ny, .01), P(x1 - nx, y1 - ny, .01), P(x0 - nx, y0 - ny, .01), [0, 0, 1], DK, .12); x0 = x1; y0 = y1; } }                 // the plating crazed round it
+    for (let k = 0; k < 14; k++) { const a = rr() * 6.283, q = .5 + rr() * 2.6, o = .5 + rr() * 2.4, c = P(Math.cos(a) * q, Math.sin(a) * q * .8, o), sz = .05 + rr() * .11, b = rr() * 6.283; G.tri(c, [c[0] + Math.cos(b) * sz, c[1] + Math.sin(b) * sz, c[2] + sz * .4], [c[0] - Math.sin(b) * sz * .6, c[1] + Math.cos(b) * sz * .6, c[2] - sz * .3], WH, 2.4, .25); }   // glass, still hanging off her where it went
+    for (let k = 0; k < 3; k++) { const y = -.55 - k * .34; face([wx + .9, wy + y + .05, FZ], [wx + 3.1 - k * .25, wy + y - .75, FZ], [wx + 3.1 - k * .25, wy + y - .84, FZ], [wx + .9, wy + y - .05, FZ], [0, 0, 1], DK, .2); } }
+  /* ---- starboard: the lock standing off her side with its mating ring, and the marks round its foot */
+  { const FZ = HW + .03, dx = ITH_DOCK[0], dz = ITH_DOCK[2];
+    G.seg([dx, 0, HW - .1], [dx, 0, dz - .3], 1.34, 1.34, 16, ME, 1.1, 0, false); G.seg([dx, 0, dz - .3], [dx, 0, dz], 1.6, 1.2, 16, WH, 1.0, 0, false); G.seg([dx, 0, dz - .02], [dx, 0, dz - .01], 1.2, .02, 16, DK, .15, 0, false); G.seg([dx, 0, HW], [dx, 0, HW + .5], 1.9, 1.5, 16, ME, .95, 0, false);
+    for (const sy of [-1, 1]) { box([dx, sy * 2.35, FZ], 2.5, .14, .02, DK, .2); box([dx + sy * 2.35, 0, FZ], .14, 2.35, .02, DK, .2); pipe([dx + sy * 1.7, -1.6, HW], [dx + sy * 1.5, -1.3, dz - .4], .07, ME, 1.2); } }
+  /* ---- her name, on the starboard knuckle where the sun and anybody coming in to the lock will find it */
+  { const GLY = { I: '111010010010111', T: '111010010010010', H: '101101111101101', A: '010101111101101', C: '111100100100111' }, N = .7071, at = (x, t) => [x, HH - HC * t + N * .27, HW - HC + HC * t + N * .27], CW = .92, X00 = 25.2;
+    'ITHACA'.split('').forEach((ch, i) => { const x0 = X00 + i * 3.75, g = GLY[ch]; for (let rw = 0; rw < 5; rw++) for (let cl = 0; cl < 3; cl++) if (g[rw * 3 + cl] === '1') { const xa = x0 + cl * CW, ta = .06 + rw * .176; face(at(xa, ta), at(xa + CW, ta), at(xa + CW, ta + .176), at(xa, ta + .176), [0, 1, 1], DK, .13); } }); }
+  /* ---- her back: two dishes pointed at nothing, a lattice mast, a whip */
+  G.seg([40, HH, -6], [40, HH + 5.2, -6], .22, .16, 6, ME, 1.2, 0, false); G.ball([40, HH + 6.1, -6], [3.7, 1, 0], [-.26, .9, 0], [0, 0, 3.8], WH, .95, 0, 14, 6);
+  G.seg([15, HH, 7], [15, HH + 3, 7], .16, .12, 6, ME, 1.2, 0, false); G.ball([15, HH + 3.6, 7], [2.1, 0, .5], [0, .5, 0], [-.5, 0, 2.1], WH, .95, 0, 12, 6);
+  for (const d of [[.5, .5], [-.5, .5], [0, -.6]]) pipe([45 + d[0], HH, 5 + d[1]], [45 + d[0] * .3, HH + 9, 5 + d[1] * .3], .07, ME, 1.2); for (const y of [3, 6]) pipe([44.4, HH + y, 5], [45.6, HH + y, 5], .05, ME, 1.2); pipe([45, HH + 9, 5], [45, HH + 12.5, 5], .04, ME, 1.2);
+  return G.d.slice(0, G.n * STRIDE);
+}
+/* Callisto under her: a cap of the moon, old and cratered, the sun low across it. It is written with a trace of
+   thinness so that it stays out of the shadow pass; it is far too big to be in anything's shadow. */
+function orbMoonBuild() {
+  const NI = 128, NJ = 52, Rp = 4000, H = 210, C = [LF_O[0], LF_O[1] - H - Rp, LF_O[2]], TH = .36, r = mulberry(2011), d = new Float32Array(NI * NJ * 6 * STRIDE), S2 = V3.norm([SUN[0], 0, SUN[2]]), cr = [];
+  for (let i = 0; i < 120; i++) { const a = r() * 6.283, q = Math.sqrt(r()) * Rp * TH; cr.push([Math.cos(a) * q, Math.sin(a) * q, 34 + 180 * r() * r()]); }
+  const shade = (x, z) => { let s = .5 + .16 * Math.sin(x * .0041 + 1.3) * Math.sin(z * .0052) + .1 * Math.sin(x * .013 + z * .009) + .06 * Math.sin(x * .031 - z * .027);
+    for (const c of cr) { const dx = x - c[0], dz = z - c[1], l = Math.hypot(dx, dz) || 1, dd = l / c[2]; if (dd > 1.5) continue; const lit = -(dx * S2[0] + dz * S2[2]) / l;   // the wall that faces the sun, and the one that does not
+      if (dd < 1) s += .6 * Math.pow(Math.sin(dd * 1.5708), 2) * lit - .1 * (1 - dd); else { const w = 1 - (dd - 1) * 2; s += -.34 * w * lit + .07 * w; } }
+    return clamp(s, .1, 1.25); };
+  const V = (i, j) => { const th = TH * j / NJ, ph = i / NI * 6.28318, sn = Math.sin(th), n = [sn * Math.cos(ph), Math.cos(th), sn * Math.sin(ph)], x = Rp * n[0], z = Rp * n[2]; return [C[0] + x, C[1] + Rp * n[1], C[2] + z, .5 + x / (2.1 * Rp * TH), .5 + z / (2.1 * Rp * TH), WL.REGO, n[0], n[1], n[2], shade(x, z), 0, .002]; };
+  let o = 0; for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) { const a = V(i, j), b = V(i + 1, j), c = V(i + 1, j + 1), e = V(i, j + 1); for (const v of [a, b, c, a, c, e]) { d.set(v, o); o += STRIDE; } }
+  return d;
+}
+function lfBlit(B, M, ofs) { const n = M.length / STRIDE; if (B.n + n > B.max) return; const d = B.d, o0 = B.n * STRIDE; d.set(M, o0); if (ofs) for (let i = o0, e = o0 + M.length; i < e; i += STRIDE) { d[i] += ofs[0]; d[i + 1] += ofs[1]; d[i + 2] += ofs[2]; } B.n += n; }
+function lfOrbCam(asp, dt) {
+  // wide first, far enough off to have all of her and what is on her in the picture; then in toward the lock as Argus comes to it
+  const to = S.launchT - LF.CUT - LF.EXT, k = smooth((to - 2.5) / 9.4), O = LF_O;
+  const e = [O[0] + lerp(-62, -4, k), O[1] + lerp(19, 8, k), O[2] + lerp(-2, -44, k)], tg = [O[0] + lerp(4, 24, k), O[1] + lerp(3, 1.6, k), O[2] + lerp(-94, -79, k)];
+  return lfLook(e, tg, asp, lerp(.88, .74, k), S.shake * .012);
+}
+function lfEmitOrb(B, cam, dt) {
+  if (!ORB_MOON) { ORB_MOON = orbMoonBuild(); ITH_MESH = ithacaBuild(); }
+  const to = S.launchT - LF.CUT - LF.EXT, k = clamp(to / LF.DOCK, 0, 1), w = Math.pow(1 - k, 1.6), s = 62 * Math.pow(1 - k, 2.2) + (to > LF.DOCK ? .1 * Math.exp(-(to - LF.DOCK) * 5) * Math.sin((to - LF.DOCK) * 22) : 0);
+  const ox = LF_O[0] + ITH_AT[0], oy = LF_O[1] + ITH_AT[1], oz = LF_O[2] + ITH_AT[2], D = [ox + ITH_DOCK[0], oy + ITH_DOCK[1], oz + ITH_DOCK[2]], p = [D[0] + 3.4 * w, D[1] - 2.2 * w, D[2] + (ARGUS_OK ? ARGUS.DIM.dock.y : 17) + s];
+  lfBlit(B, ORB_MOON); lfBlit(B, ITH_MESH, [ox, oy, oz]);
+  if (!ARGUS_OK) return;
+  // Argus comes in tail to the camera, her docking ring leading, and is stopped on the lock
+  ARGUS.flight(B, { p, pitch: -Math.PI / 2 }, { power: 1, eng: 0, hatch: 0, t: S.t });
+  // cold gas all the way in: the quads working her across, and the ones that face forward holding her back at the end
+  ARGUS.DIM.rcs.forEach((j, i) => { const o = [p[0] + j.p[0], p[1] + j.p[2], p[2] - j.p[1]], dr = [j.d[0], j.d[2], -j.d[1]], brake = j.d[1] > .5 && to < LF.DOCK && s < 16 && s > .3, st = brake ? [1, .2] : to < LF.DOCK ? rcsFire(to + i * .137, i, 23) : null; if (st) rcsJet(B, cam, o, dr, st, 1.6); });
+}
+/* What is written over the two outside shots: the loop, and over Ithaca the card that says what she is. */
+function lfHud(o) {
+  const { txt, radio, cw } = o;
+  if (lfPhase() === 'orbit') { const to = S.launchT - LF.CUT - LF.EXT, a = clamp(Math.min((to - .7) * 1.4, (6.2 - to) * 1.3), 0, 1);
+    if (a > 0) { hx.globalAlpha = a; txt('ERV ITHACA', cw / 2, 58, 26, 'center'); txt('CALLISTO ORBIT', cw / 2, 76, 15, 'center'); txt('POWERED DOWN 731 DAYS.  NO LIFE ABOARD', cw / 2, 92, 12, 'center', C_BLU); hx.globalAlpha = 1; } }
+  radio(222);
+}
 function step(dt, cmd) {
   const p = P(); S.t += dt; if (S.daze > 0) S.daze = Math.max(0, S.daze - dt / 10);
   if (S.over) { S.overT += dt; return; }
@@ -18498,10 +18133,11 @@ function end(kind) { S.over = kind; S.overT = 0; if (!AU.ctx) return; if (kind =
 // ---------------------------------------------------------------- the landing, and what the cameras saw afterwards
 /* The way down. Odyssey 9 is abandoned in orbit and the five of them come down in EP-2, a lifeboat: one retro burn, no
    landing engine to speak of, legs made to crush once. She runs dry short of the ground and falls the rest of the way. */
-/* The opening. A few controls from your couch on the way down, and they matter: the burn, the tumble, the legs, the
-   brace. Then the tanks run dry and the picture cuts to the valley floor, where she comes down out of the black and
-   hits. The hatch goes, you climb out, and the camera comes across the dust and into your helmet. */
-const QTES = [{ t: 3.8, key: 'Space', label: 'PRESS SPACE', what: 'FIRE RETRO BURN' }, { t: 8.2, key: 'KeyA', label: 'HOLD A', what: 'STOP THE TUMBLE', hold: 1.1 }, { t: 12.6, key: 'KeyE', label: 'PRESS E', what: 'DEPLOY CRUSH LEGS' }, { t: 16.6, key: 'Space', label: 'PRESS SPACE', what: 'BRACE FOR IMPACT' }];
+/* The opening. It plays as film: nothing is asked of you. The crew work the pod from their couches on the way down,
+   each control a beat after its call: the burn, the tumble, the legs, the brace. Then the tanks run dry and the
+   picture cuts to the valley floor, where she comes down out of the black and hits. The hatch goes, you climb out,
+   and the camera comes across the dust and into your helmet. */
+const CINE_CUES = [{ t: 3.8, lag: .6 }, { t: 8.2, lag: .5, hold: 1.1, key: 'KeyA' }, { t: 12.6, lag: .6 }, { t: 16.6, lag: .5 }];   // retro burn; the tumble (key: which way she is rolling, the hand controller held over for `hold` seconds); crush legs; brace
 const DES_T = 20, FLAMEOUT = 19.4, XCUT = 20.3, CINE_END = 11.9, DROP = 26;
 const CINE_LINES = [[.8, 'ODYSSEY 9', 'ABANDON SHIP. ESCAPE POD TWO IS AWAY.', 'pa'], [2.2, 'NICK (CAPCOM)', 'EP-2, Houston. You are falling. That pod has one burn in her. Light it.', 'nick'],
   [6.4, 'PLT F. WALDRON', 'Retro is lit. She was built to fall, Nick, not to land.', 'waldron'], [10.9, 'SO J. BARTOLOZZI', 'Noting an unscheduled power draw from Specialist Algo\'s locker.', 'bart'], [12.3, 'MS M. O. ALGO', 'Ignore the reading, Nick.', 'algo'],
@@ -18515,19 +18151,30 @@ const podPt = (x, y, d) => [START.x + d, groundY(START.x, START.z) + y, START.z 
 function cineExt(c, asp, dt) {
   const p = P(), gy = groundY(START.x, START.z), tau = c.td ? c.t - c.tdT : -1, D = (typeof POD !== 'undefined' && POD.DIM) || { hatchZ: 1.74, sillY: 1.3, stepZ: 2.62 };
   if (!c.xe) { c.xe = [START.x + 11, 0, START.z + 9]; for (const [ox, oz] of [[11, 9], [13, 6], [9, 12], [15, 8], [16, 2]]) { const x = START.x + ox, z = START.z + oz, y = groundY(x, z) + 1.15; if (corridorD(x, z) < -1 && clearView(x, y, z, START.x, gy + 2.5, START.z) && clearView(x, y, z, START.x, gy + DROP, START.z)) { c.xe = [x, y, z]; break; } } c.xe[1] = groundY(c.xe[0], c.xe[2]) + 1.15; c.lk = gy + c.h + 2; }
-  // the man who gets out
-  const T0 = 3.5, T1 = 4.5, T2 = 6.5, T3 = 8.3, G0 = 8.7, G1 = CINE_END - .25, A = [0, D.sillY, D.hatchZ - .45], Bq = [0, D.sillY, D.hatchZ + .5], C = [0, 0, D.stepZ + .35], Dq = [p.z - START.z, 0, p.x - START.x];
-  let fg = null; if (tau >= T0) { let a, b, k, back = false; if (tau < T1) { a = A; b = Bq; k = (tau - T0) / (T1 - T0); } else if (tau < T2) { a = Bq; b = C; k = (tau - T1) / (T2 - T1); back = true; } else { a = C; b = Dq; k = smooth((tau - T2) / (T3 - T2)); }
-    k = clamp(k, 0, 1); const lx = lerp(a[0], b[0], k), ly = lerp(a[1], b[1], k), ld = lerp(a[2], b[2], k), mv = tau < T3; let hd = Math.atan2(b[2] - a[2], -(b[0] - a[0])); if (back) hd += Math.PI; if (!mv) hd = p.yaw; c.fh = c.fh === undefined ? hd : c.fh + angd(hd, c.fh) * Math.min(1, dt * 5);
-    fg = { x: START.x + ld, z: START.z + lx, cy: ly, heading: c.fh, speed: mv ? Math.hypot(b[0] - a[0], b[2] - a[2]) / (tau < T1 ? T1 - T0 : tau < T2 ? T2 - T1 : T3 - T2) * (tau < T2 ? 1 : 1.4) : 0 }; }
+  /* The one who gets out. The hatch is a crawl-through, as a lander's is, and nobody is shown walking through the wall round
+     it: the cabin's air goes out with the hatch, and when that cloud thins he is already out on the porch on one knee, where a
+     man who has backed out on his hands and knees would be. He stands, backs down to the ground, and walks out to where you are. */
+  const TK = 3.3, T1 = 4.9, T2 = 6.7, T3 = 8.4, G0 = 8.9, G1 = CINE_END - .55, PY = D.porchY === undefined ? D.sillY : D.porchY, Bq = [0, PY, D.hatchZ + .55], C = [0, 0, D.stepZ + .35], Dq = [p.z - START.z, 0, p.x - START.x];
+  let fg = null; if (tau >= TK) { let a = Bq, b = Bq, k = 0, back = true, kneel = 0;
+    if (tau < T1) kneel = tau < T1 - .8 ? 1 : 0;                                                    // on the porch, facing the hatch he came out of: down on one knee, then up
+    else if (tau < T2) { b = C; k = (tau - T1) / (T2 - T1); } else { a = C; b = Dq; back = false; k = smooth((tau - T2) / (T3 - T2)); }
+    k = clamp(k, 0, 1); const lx = lerp(a[0], b[0], k), ly = lerp(a[1], b[1], k), ld = lerp(a[2], b[2], k), mv = tau >= T1 && tau < T3, fx = START.x + ld, fz = START.z + lx;
+    let hd = tau < T1 ? Math.PI / 2 : Math.atan2(b[2] - a[2], -(b[0] - a[0])); if (back) hd += Math.PI;
+    if (tau >= T3) hd = Math.atan2(c.xe[0] - fx, -(c.xe[2] - fz));                                  // he stops, and looks back at the wreck: at the camera
+    c.fh = c.fh === undefined ? hd : c.fh + angd(hd, c.fh) * Math.min(1, dt * 5);
+    fg = { x: fx, z: fz, cy: ly, heading: c.fh, kneel, speed: mv ? Math.hypot(b[0] - a[0], b[2] - a[2]) / (tau < T2 ? T2 - T1 : T3 - T2) * (tau < T2 ? 1 : 1.4) : 0 }; }
   c.fig = fg;
-  // the camera: on the ground, watching her come down; then across the dust and into the helmet
-  const g = smooth((tau - G0) / (G1 - G0)), eye = [p.x, groundY(p.x, p.z) + 1.66, p.z], tgt = fg && tau > T1 + .4 ? [fg.x, groundY(fg.x, fg.z) + fg.cy + 1.9, fg.z] : [START.x, gy + Math.max(0, c.h) + 2.2, START.z];
+  /* The camera: on the ground, watching her come down and him get out. Then it goes in on his visor until the dark of it is all
+     there is, and the picture goes down with it. What comes up out of that black is the inside of the helmet: there is no
+     flight through his head, nothing is switched off under you, and the cut itself is never seen. */
+  const g = smooth((tau - G0) / (G1 - G0)), head = fg ? [fg.x, groundY(fg.x, fg.z) + fg.cy + 1.68, fg.z] : null;   // his eyes: the height yours are at
+  const tgt = fg && tau > T1 - .9 ? [fg.x, groundY(fg.x, fg.z) + fg.cy + (fg.kneel ? 1.15 : 1.75), fg.z] : [START.x, gy + Math.max(0, c.h) + 2.2, START.z];
   c.lkv = c.lkv ? V3.lerp(c.lkv, tgt, Math.min(1, dt * (c.td ? 2.2 : 7))) : tgt;
-  const e = V3.lerp(c.xe, eye, g); e[1] += Math.sin(g * Math.PI) * .5; const dv = V3.sub(c.lkv, c.xe), y0 = Math.atan2(dv[0], -dv[2]), p0 = Math.atan2(dv[1], Math.hypot(dv[0], dv[2]));
+  let e = c.xe.slice(), lk = c.lkv, fov = .72;
+  if (g > 0 && head) { const dv = V3.sub(head, c.xe), L = V3.len(dv) || 1; e = V3.mad(c.xe, dv, (L - .56) / L * g); lk = V3.lerp(c.lkv, head, smooth(g * 2.5)); fov = lerp(.72, .5, g); }
   const t2 = c.td2 ? c.t - c.td2 : -1, sh = (c.td ? .05 * c.imp * Math.exp(-3 * tau) : 0) + (c.td2 ? .03 * Math.exp(-3 * t2) : 0), jy = (c.td ? -.1 * c.imp * Math.exp(-5 * tau) * Math.sin(16 * tau) : 0);
-  e[1] += jy * (1 - g); const cam = mat(y0 + angd(p.yaw, y0) * g + (Math.random() - .5) * sh, lerp(p0, 0, g) + (Math.random() - .5) * sh, e, asp, lerp(.72, 1.2, g));
-  c.g = g; c.figHide = Math.hypot(e[0] - eye[0], e[2] - eye[2]) < 2.4; return cam; }
+  e[1] += jy * (1 - g); const d2 = V3.sub(lk, e), cam = mat(Math.atan2(d2[0], -d2[2]) + (Math.random() - .5) * sh * (1 - g), Math.atan2(d2[1], Math.hypot(d2[0], d2[2])) + (Math.random() - .5) * sh * (1 - g), e, asp, fov);
+  c.g = g; c.figHide = false; return cam; }
 function emitCineExt(B, cam, c, dt) {
   const gy = groundY(START.x, START.z), tau = c.td ? c.t - c.tdT : -1, legs = c.gearT !== undefined, hh = Math.max(0, c.h);
   if (typeof POD !== 'undefined' && POD.exterior) { const st = { legs: legs ? 1 : c.td ? 1 : 0, crush: c.td ? (legs ? .85 : 1) * clamp(tau / .12, 0, 1) : 0, hatch: smooth((tau - 2.6) / .7), eng: 0, dmg: c.td ? 1 : 0 };
@@ -18535,18 +18182,20 @@ function emitCineExt(B, cam, c, dt) {
     else POD.exterior(B, START.x, gy + hh, START.z, Math.PI / 2, groundY, st); }
   if (c.td) gasGround(B, START.x, START.z, .8 * Math.exp(-tau * .45), c.t, tau);
   if (tau > 2.6 && tau < 4.4) { const k = (tau - 2.6) / 1.8, o = podPt(0, (POD.DIM && POD.DIM.hatchY || 1.55) + .2, (POD.DIM && POD.DIM.hatchZ || 1.7) + .1); gasJet(B, cam, o, [1, .15, 0], 1.2 + 3.5 * k, .35, 1.6 + 1.2 * k, .5 * (1 - k), .35 + .6 * k); }   // the cabin's air goes out with the hatch
-  const fg = c.fig; if (fg && !c.figHide) { if (!c.rig) c.rig = ASTRO.create(CREW.indexOf(S.crew), 900); ASTRO.update(c.rig, { x: fg.x, z: fg.z, heading: fg.heading, speed: fg.speed, scale: 1.45, stun: 0, alert: 0, active: true, open: 0, dup: false, gun: 0 }, dt, (x, z) => groundY(x, z) + fg.cy); ASTRO.emit(B, c.rig); } }
+  // and it hangs round the porch for as long as it takes a man to back out through a hatch that size: he is found in it, not seen coming through the wall
+  if (tau > 2.7 && tau < 5.2) { const kk = clamp((tau - 2.7) / .5, 0, 1) * (1 - smooth((tau - 3.9) / 1.2)), pc = podPt(0, (POD.DIM && POD.DIM.porchY || 1) + 1.0, (POD.DIM && POD.DIM.hatchZ || 1.7) + .6); if (kk > 0) gasPuff(B, cam, V3.mad(pc, V3.norm(V3.sub(cam.e, pc)), 1.0), 1.9, 1.7, .6, 1 - .93 * kk); }
+  const fg = c.fig; if (fg && !c.figHide) { if (!c.rig) c.rig = ASTRO.create(CREW.indexOf(S.crew), 900); ASTRO.update(c.rig, { x: fg.x, z: fg.z, heading: fg.heading, speed: fg.speed, scale: 1.45, stun: 0, alert: 0, active: true, open: 0, dup: false, gun: 0, gest: fg.kneel ? 'kneel' : null }, dt, (x, z) => groundY(x, z) + fg.cy); ASTRO.emit(B, c.rig); } }
 function startCine() {
   const shots = W.sentinels.map(s => { let best = null, bd = 1e9; for (const p of PATHS[0].pts) { const d = Math.hypot(p[0] - s.x, p[1] - s.z); if (d < bd) { bd = d; best = p; } } return { s, cam: best, d: bd }; }).filter(o => o.d > 25 && o.d < 90).sort((a, b) => b.d - a.d).slice(0, 3);
-  S.cine = { t: 0, fails: 0, q: QTES.map(q => Object.assign({ done: 0, held: 0 }, q, q.hold ? (S.rng() < .5 ? { key: 'KeyD', label: 'HOLD D' } : {}) : {})), li: 0, shots, phase: 'card1', pt: 0, shotN: -1, skip: 0, h: 1500, vy: 0, eng: 0, dust: 0, seed: S.rng() * 99 };
+  S.cine = { t: 0, fails: 0, q: CINE_CUES.map(q => Object.assign({ done: 0, held: 0 }, q, q.hold ? (S.rng() < .5 ? { key: 'KeyD' } : {}) : {})), li: 0, shots, phase: 'card1', pt: 0, shotN: -1, skip: 0, h: 1500, vy: 0, eng: 0, dust: 0, seed: S.rng() * 99 };
   for (const k in keys) keys[k] = false;
 }
 function cineStep(dt) {
   const c = S.cine; S.t += dt; if (FLAG_OK) flagStep(dt);
   if (c.phase === 'descent') { c.t += dt;
     if (c.t === dt && AU.ctx) { NASA.cine = NASA.play('land', 2, 44, { gain: .4, dest: AU.radio, fade: 1 }); sfx.alarm(); }
-    /* The retro lights on the call (or late and rough on its own if the call is missed) and burns until the tanks are
-       dry, a few metres up. From there she falls. She hits, bounces once on what is left of her legs, and stays. */
+    /* The retro lights on the call and burns until the tanks are dry, a few metres up. From there she falls. She hits,
+       bounces once on what is left of her legs, and stays. */
     const q0 = c.q[0], q3 = c.q[3], out = c.t >= FLAMEOUT, lit = q0.done !== 0 && !out;
     if (q0.done && c.ignT === undefined) { c.ignT = c.t; S.shake = Math.max(S.shake, q0.done > 0 ? .8 : 1.2); if (AU.ctx) sfx.ignite(q0.done > 0 ? 1 : 1.4); }
     if (c.q[2].done > 0 && c.gearT === undefined) { c.gearT = c.t; S.shake = Math.max(S.shake, .5); if (AU.ctx) sfx.gear(); }
@@ -18558,16 +18207,14 @@ function cineStep(dt) {
         if (NASA.cine) NASA.cine.stop(.2); if (AU.ctx) { sfx.touchdown(c.imp); sfx.alarm(); sfx.ring(11); } }
       else if (c.h <= 0 && c.vy < 0) { c.h = 0; c.vy = 0; c.td2 = c.t; S.shake = Math.max(S.shake, 1.3); if (FLAG_OK) flagEv('shock', { k: .2, d: [FLAG_AT.x - START.x, FLAG_AT.z - START.z] }); if (AU.ctx) sfx.touchdown(.6); } }
     c.dust = lerp(c.dust, c.eng * clamp(1 - c.h / 70, 0, 1), Math.min(1, dt * (lit ? 3 : 9)));
-    if (AU.ctx && !c.td) { const pre = c.ignT === undefined ? 1 : 0, q1 = c.q[1], hold = c.t > q1.t && !q1.done && keys[q1.key]; let m = 0;   // each jet is a thump of gas against the hull
+    if (AU.ctx && !c.td) { const pre = c.ignT === undefined ? 1 : 0, q1 = c.q[1], hold = !q1.done && q1.held > 0; let m = 0;   // each jet is a thump of gas against the hull
       for (let i = 0; i < 3; i++) { const f = i === 2 ? rcsFire(c.t + .17, 2, c.seed + pre * 3) : (hold && q1.key === (i ? 'KeyD' : 'KeyA')) ? [1, 1] : rcsFire(c.t + i * .31, i, c.seed + pre); if (f && f[0]) m |= 1 << i; }
       for (let i = 0; i < 3; i++) if ((m >> i & 1) && !((c.rm || 0) >> i & 1)) sfx.puff(.8, [-.6, .6, 0][i]); c.rm = m; }
     const line = l => { if (l[3] !== S.crew.id) say(l[1], l[2], { pitch: pitchOf(l[3]), calm: true }); };
     while (c.li < CINE_LINES.length && CINE_LINES[c.li][0] <= c.t) line(CINE_LINES[c.li++]);
     if (c.td) while ((c.la || 0) < CINE_AFTER.length && CINE_AFTER[c.la || 0][0] <= c.t - c.tdT) { line(CINE_AFTER[c.la || 0]); c.la = (c.la || 0) + 1; }
-    for (const q of c.q) { if (q.done || c.t < q.t) continue; const age = c.t - q.t;
-      if (q.hold) { if (keys[q.key]) q.held += dt; if (q.held >= q.hold) { q.done = 1; if (AU.ctx) sfx.ok(); } } else if (keys[q.key] && !q.was) { q.done = 1; if (AU.ctx) sfx.ok(); }
-      q.was = keys[q.key];
-      if (!q.done && age > 3.2) { q.done = -1; c.fails++; S.shake = 1; if (AU.ctx) { sfx.bad(); sfx.rumble(.9); } } }
+    // the crew's hands, not yours: each control is worked a beat after its call, and the hand controller is held over until the tumble stops
+    for (const q of c.q) { if (q.done || c.t < q.t + q.lag) continue; if (q.hold) { q.held += dt; if (q.held < q.hold) continue; } q.done = 1; if (AU.ctx) sfx.click(); }
     S.shake = Math.max(S.shake - dt * (c.td ? 1.5 : .8), c.td ? 0 : .04 + .2 * c.eng + (out ? .15 : 0));
     if (AU.ctx) AU.engG.gain.setTargetAtTime(.55 * c.eng, AU.ctx.currentTime, .12);
     if (c.td && c.t > c.tdT + CINE_END) return endCine(false);
@@ -18584,7 +18231,7 @@ function endCine(skipped) { const c = S.cine; if (NASA.cine) { NASA.cine.stop(.2
 function audioFrame(dt) {
   if (!AU.ctx || !S) return; if (S.mode === 'home') return homeAudioFrame(); const t = AU.ctx.currentTime, p = P(); const gz = S.over === 'dup' ? 1 : S.cine ? .12 : S.glitch;
   burSound(dt, p);
-  AU.stat.gain.setTargetAtTime(.01 + gz * .09, t, .05); AU.droneG.gain.setTargetAtTime(S.cine ? .09 : .035 + (S.stage === 3 || (S.sh && S.sh.burn) ? .2 : 0), t, .3);
+  AU.stat.gain.setTargetAtTime(.01 + gz * .09, t, .05); AU.droneG.gain.setTargetAtTime(S.cine ? .09 : .035 + ((S.stage === 3 && lfPhase() !== 'orbit') || (S.sh && S.sh.burn) ? .2 : 0), t, .3);
   const up = 1 + (1 - S.left / 600) * .5; AU.dr[0].frequency.setTargetAtTime(37 * up, t, 1); AU.dr[1].frequency.setTargetAtTime(37.6 * up, t, 1); AU.dr[2].frequency.setTargetAtTime(55.4 * up, t, 1);
   if (Math.random() < gz * dt * 7) { const d = .03 + Math.random() * .22; AU.drop.gain.setValueAtTime(0, t); AU.drop.gain.setValueAtTime(1, t + d); VOICE.gate(false); setTimeout(() => VOICE.gate(true), d * 1000); }
   const rate = .28 + (1 - p.stam) * .5 + S.prox * .35; const b0 = S.breath; S.breath = (S.breath + dt * rate) % 1;
@@ -18593,7 +18240,7 @@ function audioFrame(dt) {
   const b1 = SND.level('breath', (1 - ex) * alive, AU.master, .5), b2 = SND.level('heavy', ex * alive, AU.master, .5);
   if (!b1 && !b2) { if (S.breath < b0) { AU.bf.frequency.setValueAtTime(900, t); env(AU.bg, t, .25, .3, .9 / (rate * 2.2)); }
     if (b0 < .45 && S.breath >= .45) { AU.bf.frequency.setValueAtTime(520, t); env(AU.bg, t, .15, .4, 1.1 / (rate * 2.2)); } }
-  const ship = S.mode === 'ship', X = S.sh, inPod = !!S.cine || S.stage === 3;
+  const ship = S.mode === 'ship', X = S.sh, inPod = !!S.cine || (S.stage === 3 && lfPhase() === 'cab');   // the two outside shots of the ride out are not heard from the couch
   SND.level('jup', !ship && !S.cine ? .5 + gz * .5 : 0, AU.radio, .6);            // the planet on the loop
   SND.level('life', inPod ? 1 : ship ? .55 : 0, AU.suit, .6);                    // pumps and fans, through the structure
   SND.level('mains', ship && X ? X.power : 0, AU.suit, .5);                      // the main bus, once it is closed
@@ -18644,17 +18291,16 @@ function wrap(s, n) { const rows = ['']; for (const w of s.split(' ')) { if ((ro
 function drawHud() {
   const Wd = hud.width, H = hud.height, u = H / 288; hx.clearRect(0, 0, Wd, H); if (!S) return; const p = P(); const gz = S.cine ? 0 : S.glitch, cw = Wd / u, mx = cw * .108, top = 42;
   const txt = (s, x, y, size, al, col) => { hx.font = `500 ${Math.round(size * .55 * u)}px ${FONT}`; hx.letterSpacing = (size * .035 * u).toFixed(2) + 'px'; hx.textAlign = al || 'left'; hx.fillStyle = 'rgba(0,0,0,.6)'; hx.fillText(s, x * u + u * .7, y * u + u * .7); hx.fillStyle = col || '#ececE6'; hx.fillText(s, x * u, y * u); };
-  const radio = y0 => { const l = S.lines[S.lines.length - 1]; if (!l) return; const age = S.t - l.t; if (age > 8 || age < 0) return; const full = (l.who + ': ' + l.text).slice(0, l.who.length + 2 + Math.floor(age * 38)); hx.globalAlpha = clamp(8 - age, 0, 1); wrap(full, 52).forEach((r, i) => txt(garbleText(r, gz * (l.calm ? .25 : .55)), cw / 2, y0 + i * 12, 13, 'center')); hx.globalAlpha = 1; };
+  const radio = (y0, n) => { const l = S.lines[S.lines.length - 1]; if (!l) return; const age = S.t - l.t; if (age > 8 || age < 0) return; const full = (l.who + ': ' + l.text).slice(0, l.who.length + 2 + Math.floor(age * 38)); hx.globalAlpha = clamp(8 - age, 0, 1); wrap(full, n || 52).forEach((r, i) => txt(garbleText(r, gz * (l.calm ? .25 : .55)), cw / 2, y0 + i * 12, 13, 'center')); hx.globalAlpha = 1; };
   if (S.cine) { const c = S.cine;
-    if (c.phase === 'descent' && c.t >= XCUT) { if (c.g > .9) { hx.globalAlpha = (c.g - .9) * 10; const m = Math.floor(S.left / 60), sx = Math.floor(S.left % 60); crewVitals(txt, mx, top + 13, 0, false, true); hx.globalAlpha = 1; } radio(216); }
+    if (c.phase === 'descent' && c.t >= XCUT) radio(216);
     else if (c.phase === 'descent') { const alt = c.h; txt('ALT ' + String(Math.max(0, Math.round(alt))).padStart(5, ' ') + ' M', mx, top, 14); txt('ESCAPE POD EP-2', cw - mx, top, 14, 'right', C_AMB); crewVitals(txt, mx, top + 14, 0); if (c.t >= FLAMEOUT && !c.td) txt('ENGINE OUT', cw / 2, top, 22, 'center', C_RED); radio(216);
-      for (const q of c.q) { if (q.done || c.t < q.t) continue; const k = 1 - (c.t - q.t) / 3.2; txt(q.label, cw / 2, 128, 30, 'center'); txt(q.what, cw / 2, 146, 14, 'center', C_AMB); hx.fillStyle = 'rgba(236,236,230,.25)'; hx.fillRect((cw / 2 - 60) * u, 154 * u, 120 * u, 4 * u); hx.fillStyle = '#fff'; hx.fillRect((cw / 2 - 60) * u, 154 * u, 120 * u * (q.hold ? q.held / q.hold : k), 4 * u); }
-      if (c.fails) txt('HULL STRESS ' + c.fails, cw - mx, top + 14, 13, 'right', C_RED);
  }
     else if (c.phase === 'photo') { const sh = c.shots[c.shotN]; if (sh) { txt('EVA CAMERA ' + (c.shotN + 2), mx * .7, 262, 13); txt('DAY ' + [141, 152, 158][c.shotN], cw - mx * .7, 262, 13, 'right'); } }
     else { const card = { card1: ['CALLISTO', 'MARCH 26, 2011'], card2: ['RECOVERED PHOTOGRAPHS', ''], card3: ['AUGUST 29, 2011', '07:30 UTC'], card4: ['ODYSSEY 9 ABANDONED IN ORBIT', 'ESCAPE POD EP-2'] }[c.phase]; hx.globalAlpha = clamp(Math.min(c.pt * 2, 4 - c.pt * 1.1), 0, 1); txt(card[0], cw / 2, 140, 26, 'center'); txt(card[1], cw / 2, 160, 15, 'center'); hx.globalAlpha = 1; }
     return; }
   if (S.mode) return p2Hud({ txt, radio, u, cw, mx, top, gz, p, H });
+  if (S.stage === 3 && S.lf && lfPhase() !== 'cab') return lfHud({ txt, radio, cw });
   if (S.over === 'dup') { const k = clamp(S.overT / 1.2, 0, 1); hx.strokeStyle = '#fff'; hx.lineWidth = 2 * u; hx.beginPath(); const cx = cw / 2 * u, cy = H * .36; hx.arc(cx, cy, 26 * u, 0, 6.3 * k); hx.stroke(); hx.beginPath(); hx.moveTo(cx, cy + 26 * u); hx.lineTo(cx, cy + (26 + 130 * k) * u); if (k > .6) { hx.moveTo(cx, cy + 110 * u); hx.lineTo(cx + 22 * u, cy + 110 * u); hx.moveTo(cx, cy + 134 * u); hx.lineTo(cx + 30 * u, cy + 134 * u); } hx.stroke(); txt('SUIT BREACH', cw / 2, 250, 16, 'center'); return; }
   if (S.over) return;
   const m = Math.floor(S.left / 60), s = Math.floor(S.left % 60);
@@ -18686,7 +18332,8 @@ const ARM_SPEC = {
   gyrojet: { n: 12, rate: .60, kick: .006, light: [22, 5.5], noise: 18, rocket: 1 },
   laser: { n: 16, rate: .95, kick: 0, light: [60, 6], noise: 7, beam: 1 } };
 const ARMS_OK = typeof ARMS !== 'undefined' && !!ARMS.makarov && typeof SIDEARM !== 'undefined';
-const armId = id => { const a = ARMS_OK && CREW_ARM[id || (S && S.crew && S.crew.id)]; return a && ARM_SPEC[a] ? a : 'tp82'; };
+let ARM_PICK = null;   // the sidearm chosen on page 2 of the file; null: whatever that crew member was issued
+const armId = id => { const a = ARMS_OK && (!id && ARM_PICK ? ARM_PICK : CREW_ARM[id || (S && S.crew && S.crew.id)]); return a && ARM_SPEC[a] ? a : 'tp82'; };
 const armSpec = id => ARM_SPEC[armId(id)];
 const armModel = a => a !== 'tp82' && ARMS_OK && ARMS[a] ? ARMS[a] : SIDEARM;
 /* The crew figures draw whatever SIDEARM.thirdPerson gives them, so that one call is where each of them gets their own gun. */
@@ -18700,6 +18347,10 @@ function viewXf(xf, cam, V, ox, oy, oz, dyaw, dpitch, droll) {
   const m = [cy * cr + sy * sp * sr, cy * sr - sy * sp * cr, -sy * cp, vx, -cp * sr, cp * cr, -sp, vy, sy * cr - cy * sp * sr, sy * sr + cy * sp * cr, cy * cp, vz], R = cam.r, U = cam.up, F = cam.f, e = cam.e;
   for (let a = 0; a < 3; a++) for (let c = 0; c < 4; c++) xf[a * 4 + c] = R[a] * m[c] + U[a] * m[4 + c] - F[a] * m[8 + c] + (c === 3 ? e[a] : 0);
   return xf; }
+/* What makes them wrong to look at. A thing standing in a hard light has a lit side and a dark side. These have neither:
+   up close they are black all over and edged all round in a thin cold line, as on a plate that has been exposed twice,
+   and the key throws back light that is not falling on it. k is how much of that there is (it comes on as they close). */
+function keiEdge(B, n0, eye, k) { const d = B.d; for (let i = n0; i < B.n; i++) { const o = i * STRIDE, vx = eye[0] - d[o], vy = eye[1] - d[o + 1], vz = eye[2] - d[o + 2], l = Math.hypot(vx, vy, vz) || 1, f = 1 - Math.abs(d[o + 6] * vx + d[o + 7] * vy + d[o + 8] * vz) / l, r = f * f * f; d[o + 10] += (d[o + 5] === TL.METAL ? .06 + .5 * r : 1.5 * r) * k; } }
 function emitGun(B, cam, p, dt) {
   if (typeof SIDEARM === 'undefined') return;
   const a = armId(), A = ARM_SPEC[a], W = armModel(a);
@@ -18719,7 +18370,7 @@ function emitGun(B, cam, p, dt) {
   const M = W.MUZZLE; for (let i = 0; i < 3; i++) GUN.mz[i] = xf[i * 4] * M[0] + xf[i * 4 + 1] * M[1] + xf[i * 4 + 2] * M[2] + xf[i * 4 + 3];
   /* The lamp is a thing in the other glove: a hand torch, switch forward when it is lit. It rides a little behind the
      pistol's sway so the two hands do not move as one. */
-  if (ARMS_OK && ARMS.torch) { GUN.lamp = lerp(GUN.lamp, p.lamp && !(S.sh && S.sh.lampCut > 0) ? 1 : 0, 1 - Math.exp(-dt * 30));
+  if (ARMS_OK && ARMS.torch) { GUN.lamp = lerp(GUN.lamp, p.lamp ? 1 : 0, 1 - Math.exp(-dt * 30));
     const tx = viewXf(GUN.txf, cam, ARMS.torch.VIEW, GUN.sx * .7 - bx * .8, GUN.sy * .7 + by * .9 - p.fovK * .03 - air, 0, GUN.sx, p.fovK * .25 - GUN.sy * .8, -GUN.sx * 1.5);
     ARMS.torch.emit(B, { xf: tx, on: GUN.lamp, t: t + 3.1 }); }
 }
@@ -18769,10 +18420,10 @@ let lastYaw = 0, sway = [0, 0], hudT = 0, tPrev = 0, acc = 0, menuT = 0;
 function render(dt, now) {
   const inGame = S && (screen === 'play' || screen === 'pause' || screen === 'ending' || screen === 'cine' || (screen === 'film' && S.mode === 'home' && S.home && S.home.shore)); const t = now / 1000;   // under the film as it comes up, the beach is still being drawn
   if (inGame && S.mode && !S.cine) return finishFrame(dt, t, true, S.mode === 'ship' ? shipRender(dt, t, R.sw / R.sh) : homeRender(dt, t, R.sw / R.sh));
-  let cam, cab = null, glitch = .1, breath = 0, nosig = 0, fade = 1, white = 0, visor = 1, grain = 1, sceneOn = true, showShip = true, hudOn = inGame && screen !== 'ending';
+  let cam, cab = null, glitch = .1, breath = 0, nosig = 0, fade = 1, white = 0, visor = 1, grain = 1, sceneOn = true, showShip = true, hudOn = inGame && screen !== 'ending', lfShot = null, space = false;   // lfShot: one of the two outside shots of the ride out; space: nothing of the moon's surface is in the picture
   const frozen = inGame && S.freeze > 0 && !S.over && !S.cine; const asp = R.sw / R.sh; let flash = 0, pp = null, haze = .035, sunI = .7, sat = 1;
   if (inGame && S.cine) { const c = S.cine; glitch = .1;
-    if (c.phase === 'descent' && c.t >= XCUT) { cam = cineExt(c, asp, dt); const tau = c.td ? c.t - c.tdT : -1, g = c.g; showShip = true; visor = smooth((g - .72) / .28); grain = 1; glitch = .05 + (c.td ? .35 * Math.exp(-tau * 3) : 0); white = c.td ? .2 * Math.exp(-tau * 3) : 0; fade = clamp((c.t - XCUT) * 4, 0, 1) * (1 - .3 * Math.exp(-Math.pow((g - .9) / .07, 2))); haze = .05; hudOn = true; breath = .5 + .5 * Math.sin(S.breath * 6.283); }
+    if (c.phase === 'descent' && c.t >= XCUT) { cam = cineExt(c, asp, dt); const tau = c.td ? c.t - c.tdT : -1, g = c.g; showShip = true; visor = 0; grain = 1; glitch = .05 + (c.td ? .35 * Math.exp(-tau * 3) : 0); white = c.td ? .2 * Math.exp(-tau * 3) : 0; fade = clamp((c.t - XCUT) * 4, 0, 1) * (c.td ? 1 - smooth((tau - (CINE_END - .95)) / .7) : 1); haze = .05; hudOn = true; breath = 0; }
     else if (c.phase === 'descent') { const alt = cineAlt(c.t), k = clamp(c.t / DES_T, 0, 1), q = c.q[1], drift = (c.t > q.t && q.done <= 0) ? Math.min(1, (c.t - q.t) * .6) * (q.key === 'KeyA' ? 1 : -1) : 0; c.drift = lerp(c.drift || 0, drift, dt * 2);
       // impact: the legs crush and she bounces, the head goes down, the picture goes, and it comes back slowly and wrong
       const tau = c.td ? c.t - c.tdT : -1, imp = c.td ? c.imp : 0, t2 = c.td2 ? c.t - c.td2 : -1, wake = Math.max(0, tau - 4.2);
@@ -18792,15 +18443,20 @@ function render(dt, now) {
     if (S.over === 'dup' && S.killer) { const k = S.killer; const ty = Math.atan2(k.x - p.x, -(k.z - p.z)); let d = ty - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw = yaw = yaw + d * Math.min(1, dt * 10); p.pitch = pitch = lerp(pitch, .3, dt * 6); }
     const sh = S.shake * .05, bobY = Math.sin(p.bob * 3.2) * .05, bobX = Math.cos(p.bob * 1.6) * .03;
     const e = [p.x + Math.cos(yaw) * bobX, groundY(p.x, p.z) + (p.lift || 0) + 1.66 + bobY, p.z + Math.sin(yaw) * bobX];
-    if (S.stage === 3 && S.mode !== 'ship') { const jy = (Math.random() - .5) * sh, jp = (Math.random() - .5) * sh, sp0 = S.seatP === undefined ? pitch : S.seatP; cab = mat(Math.PI + jy, sp0 + jp, e, asp, 1.2); cam = lookFrom(cab, angd(yaw, Math.PI), pitch - sp0, asp, 1.2 + p.fovK * .09); }
+    if (S.stage === 3 && S.mode !== 'ship' && lfPhase() !== 'cab') { lfShot = lfPhase(); cam = lfShot === 'ext' ? lfExtCam(asp, dt) : lfOrbCam(asp, dt); }
+    else if (S.stage === 3 && S.mode !== 'ship') { const jy = (Math.random() - .5) * sh, jp = (Math.random() - .5) * sh, sp0 = S.seatP === undefined ? pitch : S.seatP; cab = mat(Math.PI + jy, sp0 + jp, e, asp, 1.2); cam = lookFrom(cab, angd(yaw, Math.PI), pitch - sp0, asp, 1.2 + p.fovK * .09); }
     else cam = mat(yaw + (Math.random() - .5) * sh, pitch + (Math.random() - .5) * sh, e, asp, 1.2 + p.fovK * .09);
     const dy = (yaw - lastYaw) / Math.max(dt, .001); lastYaw = yaw; sway[0] = lerp(sway[0], clamp(dy * .012, -.05, .05), .12); sway[1] = lerp(sway[1], bobY * .25, .2);
     glitch = S.over === 'dup' ? clamp(.5 + S.overT * .6, 0, 1) : S.over === 'crush' ? 1 : Math.min(1, S.glitch + .45 * dz); breath = .5 + .5 * Math.sin(S.breath * 6.283); white = S.white;
-    nosig = S.over === 'dup' ? clamp((S.overT - 1.6) * 2, 0, 1) : S.over === 'crush' ? clamp(S.overT * 2, 0, 1) : (S.signal < .22 ? .6 : 0); fade = clamp(S.t * (dz > 0 ? .3 : .7), 0, 1) * (1 - .25 * dz * (.5 + .5 * Math.sin(t * 2.3)));
+    nosig = S.over === 'dup' ? clamp((S.overT - 1.6) * 2, 0, 1) : S.over === 'crush' ? clamp(S.overT * 2, 0, 1) : (S.signal < .22 ? .6 : 0); fade = smooth(S.t * .5) * (1 - .25 * dz * (.5 + .5 * Math.sin(t * 2.3)));
     flash = p.lamp ? (S.prox > .4 && Math.random() < S.prox * .5 ? .15 : 1) * (S.burst > 0 && Math.random() < .5 ? .3 : 1) * (S.climb || S.stage === 3 ? .07 : 1) : 0;
     // nose against a sunlit white hull clips everything to paper; stop down for the climb so the panels read
     if (S.climb) sunI *= ARGUS_OK ? .8 : .42;
     if (screen === 'ending') { white = 0; nosig = 1; glitch = .5; fade = .35; }
+    // the outside shots are not through anybody's helmet: no visor, no lamp, no breath; each fades up on its cut and the last one goes down to black
+    if (lfShot) { const orb = lfShot === 'orbit', to = S.launchT - LF.CUT - (orb ? LF.EXT : 0), len = orb ? LF.ORB : LF.EXT; visor = 0; breath = 0; flash = 0; nosig = 0;
+      glitch = .06 + (orb ? 0 : .5 * Math.exp(-Math.abs(to - LF.FRY) * 5)); fade = clamp(to * (orb ? 1.3 : 7), 0, 1) * clamp((len - to) * (orb ? 1.2 : 1.6), 0, 1);
+      if (orb) { haze = 0; showShip = false; space = true; sunI = .8; } }
   } else { menuT += dt; cam = mat(.12 + Math.sin(menuT * .05) * .1, .5 + Math.sin(menuT * .07) * .03, [START.x, 9000, START.z], asp, 1.0); glitch = .12 + (Math.sin(menuT * 1.3) > .97 ? .4 : 0); sway = [0, 0]; fade = .55; sceneOn = false; visor = 1; }
   { const pw = inGame && S.reactor ? 1 : 0, lit = inGame && S.stage === 3 && S.launchT > LAUNCH_HOLD ? 1 : 0, key = '' + pw + (inGame && S.stage === 2 ? 1 : 0) + lit;
     if (ARGUS_OK && key !== R.shipKey) { R.shipKey = key; reMesh(R.ship, buildShipMesh({ power: pw, hatch: +key[1], eng: lit })); reMesh(R.shipFrame, buildShipFrameMesh({ power: pw, scorch: lit })); } }
@@ -18808,9 +18464,10 @@ function render(dt, now) {
   if (!frozen) {
     // characters into the dynamic batch
     const B = R.batch; B.reset(); const smear = [];
-    if (inGame && sceneOn) { const ce = cam.e; { const F = flagOf(); if (F) { const fx = FLAG_AT.x - ce[0], fz = FLAG_AT.z - ce[2], d2 = fx * fx + fz * fz; if (d2 < 78400) { const n0 = B.n; FLAG.emit(B, F.rig, d2 > 900 ? 1 : 0); smear.push([n0, B.n - n0, 0]); } } }
+    if (inGame && sceneOn && space) { lfEmitOrb(B, cam, dt); smear.push([0, B.n, 0]); gl.bindBuffer(gl.ARRAY_BUFFER, R.dyn.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, B.d.subarray(0, B.n * STRIDE)); }
+    else if (inGame && sceneOn) { const ce = cam.e; { const F = flagOf(); if (F) { const fx = FLAG_AT.x - ce[0], fz = FLAG_AT.z - ce[2], d2 = fx * fx + fz * fz; if (d2 < 78400) { const n0 = B.n; FLAG.emit(B, F.rig, d2 > 900 ? 1 : 0); smear.push([n0, B.n - n0, 0]); } } }
       for (const f of (S.watch && !S.watch.hide ? S.foes.concat([S.watch.f]) : S.foes)) { const d = Math.hypot(f.x - ce[0], f.z - ce[2]); if (d > 170 || S.cine) continue; const st = { x: f.x, z: f.z, heading: f.heading, speed: f.spd, scale: 1.45 * (f.vsc || 1), stun: f.down ? 1 : Math.max(0, f.stun), alert: f.chgS ? 1 : f.alert, active: f.active, open: f.open, dup: f.kind !== 'crew', charge: f.chgS === 1 ? clamp(f.chgT / f.v.chg.wind, 0, 1) : 0 }; if (f.kind === 'crew') { st.gest = f.gest || null; st.pointYaw = f.pointYaw; st.lookYaw = f.lookYaw; st.fear = f.panic; st.hurt = f.down ? 1 : 0; st.gun = f.ammo > 0 && !f.down && !f.cy ? (f.aimT > 0 ? 2 : f.panic > .15 || f.fired ? 1 : 0) : 0; st.aim = f.aimAt; st.fire = f.flash > 0 ? f.flash / .09 : 0; if (f.gest === 'down' && ASTRO.GESTURES) st.stun = 0; }
-        const n0 = B.n; if (f.bur) { const lod = d > 30 ? 1 : 0; BURROW.update(f.rig, { x: f.x, z: f.z, heading: f.heading, speed: f.spd, depth: f.dep, breach: f.br, stun: f.deadT !== undefined ? 0 : Math.max(0, f.stun), alert: f.alert, look: f.active ? Math.atan2(ce[0] - f.x, -(ce[2] - f.z)) : undefined, dead: f.deadT }, dt, groundY); BURROW.emit(B, f.rig, lod); BURROW.emitGround(B, f.rig, groundY, lod, ce); } else if (f.kind === 'kei') { if (f.active) st.look = Math.atan2(ce[0] - f.x, -(ce[2] - f.z)); f.rig.fat = (d > 22 ? 1.8 : 1) * (f.vfat || 1); KEI.update(f.rig, st, dt, groundY); KEI.emit(B, f.rig, d > 22 ? 1 : 0); } else { if (FOOT_OK && !f.down && (f.stM >= 5 || f.fresh) && f.stun <= (f.kind === 'crew' ? 3.1 : 2.4)) st.stun = 0; /* a long time down ends with getting up, so it is on its feet when it is let go */ ASTRO.update(f.rig, st, dt, f.cy ? (x, z) => groundY(x, z) + f.cy : groundY); if (FOOT_OK) crewFeet(f, d); ARM_NOW = f.crew !== undefined && CREW[f.crew] ? armId(CREW[f.crew].id) : null; ASTRO.emit(B, f.rig, d > 16 ? 1 : 0); ARM_NOW = null; } if (S.watch && f === S.watch.f) { const k = clamp((d - 14) / 20, 0, 1); for (let i = n0; i < B.n; i++) { B.d[i * STRIDE + 9] *= 1 + 1.9 * k; B.d[i * STRIDE + 10] += .09 * k; } }   // far off against a black sky a dark thing is nothing at all: up there it catches the sun
+        const n0 = B.n; if (f.bur) { const lod = d > 30 ? 1 : 0; BURROW.update(f.rig, { x: f.x, z: f.z, heading: f.heading, speed: f.spd, depth: f.dep, breach: f.br, stun: f.deadT !== undefined ? 0 : Math.max(0, f.stun), alert: f.alert, look: f.active ? Math.atan2(ce[0] - f.x, -(ce[2] - f.z)) : undefined, dead: f.deadT }, dt, groundY); BURROW.emit(B, f.rig, lod); BURROW.emitGround(B, f.rig, groundY, lod, ce); } else if (f.kind === 'kei') { if (f.active) st.look = Math.atan2(ce[0] - f.x, -(ce[2] - f.z)); f.rig.fat = (d > 22 ? 1.8 : 1) * (f.vfat || 1); KEI.update(f.rig, st, dt, groundY); KEI.emit(B, f.rig, d > 22 ? 1 : 0); if (d < 40) keiEdge(B, n0, ce, clamp(1.25 - d / 40, .15, 1)); } else { if (FOOT_OK && !f.down && (f.stM >= 5 || f.fresh) && f.stun <= (f.kind === 'crew' ? 3.1 : 2.4)) st.stun = 0; /* a long time down ends with getting up, so it is on its feet when it is let go */ ASTRO.update(f.rig, st, dt, f.cy ? (x, z) => groundY(x, z) + f.cy : groundY); if (FOOT_OK) crewFeet(f, d); ARM_NOW = f.crew !== undefined && CREW[f.crew] ? armId(CREW[f.crew].id) : null; ASTRO.emit(B, f.rig, d > 16 ? 1 : 0); ARM_NOW = null; } if (S.watch && f === S.watch.f) { const k = clamp((d - 14) / 20, 0, 1); for (let i = n0; i < B.n; i++) { B.d[i * STRIDE + 9] *= 1 + 1.9 * k; B.d[i * STRIDE + 10] += .09 * k; } }   // far off against a black sky a dark thing is nothing at all: up there it catches the sun
         smear.push([n0, B.n - n0, f.kind === 'kei' ? (f.stun > 0 ? .45 : .02 + f.alert * .14) : f.kind === 'dup' ? (f.active ? .05 : 0) : 0]); }
       /* the fallen lie where they fell */
       if (S.bodies && !S.cine) for (const b of S.bodies) { const d = Math.hypot(b.x - ce[0], b.z - ce[2]), n0 = B.n; if (d > 170) continue; ASTRO.update(b.rig, { x: b.x, z: b.z, heading: b.heading, speed: 0, active: false, open: 0, stun: 0, dup: false, dead: 1, gun: 0 }, dt, groundY); ARM_NOW = CREW[b.crew] ? armId(CREW[b.crew].id) : null; ASTRO.emit(B, b.rig, d > 16 ? 1 : 0); ARM_NOW = null; if (B.n > n0) smear.push([n0, B.n - n0, 0]); }
@@ -18831,26 +18488,27 @@ function render(dt, now) {
         if (!c.qa) c.qa = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) { const qq = c.q[i], tg = qq.done > 0 ? 1 : qq.hold && c.t > qq.t && !qq.done ? clamp(qq.held / qq.hold, 0, 1) : 0; c.qa[i] += clamp(tg - c.qa[i], -dt * 2.2, dt * 2.2); PODST.q[i] = c.qa[i]; }
         PODST.veh = 'pod'; PODST.crew = CREW.indexOf(S.crew); PODST.alarm = c.fails > 0 || c.t > 14.8 ? 1 : 0; PODST.alt = Math.max(0, c.h); PODST.lit = c.t > FLAMEOUT ? (Math.sin(c.t * 61) + Math.sin(c.t * 23.7) > .3 ? .12 : .75) : 1;
         emitPodInterior(B, cab || cam, c.t, PODST);
-        const q = c.q[1], hold = c.t > q.t && !q.done && keys[q.key], pre = c.ignT === undefined ? 1 : 0, live = !c.td;
+        const q = c.q[1], hold = !q.done && q.held > 0, pre = c.ignT === undefined ? 1 : 0, live = !c.td;
         emitPodFX(B, cab || cam, { ru: live ? rcsFire(c.t + .17, 2, c.seed + pre * 3) : null, rl: live ? (hold && q.key === 'KeyA' ? [1, 1] : rcsFire(c.t, 0, c.seed + pre)) : null, rr: live ? (hold && q.key === 'KeyD' ? [1, 1] : rcsFire(c.t + .31, 1, c.seed + pre)) : null, eng: c.eng, ign: c.ignT === undefined ? undefined : c.t - c.ignT, gear: c.gearT === undefined ? undefined : c.t - c.gearT });
         if (c.h < 80) gasGround(B, START.x + (c.drift || 0) * (9 + c.h) * .1, START.z + 2.6, c.dust, c.t, c.td ? c.t - c.tdT : undefined);
         smear.push([n0, B.n - n0, 0]); }
-      if (!S.cine && S.stage === 3) { const n0 = B.n, u = S.launchT - LAUNCH_HOLD; PODST.veh = 'argus'; PODST.crew = CREW.indexOf(S.crew); PODST.q[0] = clamp(u * 2 + 1, 0, 1); PODST.q[1] = 0; PODST.q[2] = 0; PODST.q[3] = 1; PODST.alarm = 0; PODST.alt = Math.max(0, u) * Math.max(0, u) * 30; PODST.lit = 1; emitPodInterior(B, cab || cam, S.launchT + 40, PODST);
+      if (!S.cine && S.stage === 3 && lfShot) lfEmitExt(B, cam, dt, smear);
+      else if (!S.cine && S.stage === 3) { const n0 = B.n, u = S.launchT - LAUNCH_HOLD; PODST.veh = 'argus'; PODST.crew = CREW.indexOf(S.crew); PODST.q[0] = clamp(u * 2 + 1, 0, 1); PODST.q[1] = 0; PODST.q[2] = 0; PODST.q[3] = 1; PODST.alarm = 0; PODST.alt = Math.max(0, u) * Math.max(0, u) * 30; PODST.lit = 1; emitPodInterior(B, cab || cam, S.launchT + 40, PODST);
         // the tanks vent on the hold, then the engine: its skirt under the sill, and the jets working all the way up
         emitPodFX(B, cab || cam, { ru: rcsFire(S.launchT + .17, 2, 7), rl: rcsFire(S.launchT, 0, 7), rr: rcsFire(S.launchT + .31, 1, 7), eng: clamp(u * 4, 0, 1), ign: u > 0 ? u : undefined, gear: S.launchT % .8 * (u > 0 ? 9 : 1) });
-        smear.push([n0, B.n - n0, 0]); }
+        smear.push([n0, B.n - n0, 0]); lfEmitCab(B, cab || cam, dt, smear); }
       gl.bindBuffer(gl.ARRAY_BUFFER, R.dyn.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, B.d.subarray(0, B.n * STRIDE)); }
-    R.cam = cam; const svp = shadowMat(cam.e[1] > 500 ? [START.x, 0, START.z] : cam.e);
+    R.cam = cam; const svp = shadowMat(space ? [LF_O[0] + 12, LF_O[1], LF_O[2] - 84] : cam.e[1] > 500 ? [START.x, 0, START.z] : cam.e);
     const hidePod = !!(inGame && S.cine && S.cine.phase === 'descent');
-    const drawAll = (u, lit) => { gl.bindVertexArray(R.terrain.vao); if (lit) gl.uniform1f(u.uTerr, 1); gl.drawArrays(gl.TRIANGLES, 0, R.terrain.n); if (lit) gl.uniform1f(u.uTerr, 0);
+    const drawAll = (u, lit) => { if (!space) { gl.bindVertexArray(R.terrain.vao); if (lit) gl.uniform1f(u.uTerr, 1); gl.drawArrays(gl.TRIANGLES, 0, R.terrain.n); if (lit) gl.uniform1f(u.uTerr, 0);
       gl.bindVertexArray(R.props.vao); { const skip = []; if (hidePod && W.podRange) skip.push(W.podRange); if (W.sentRange && !(inGame && S.cine && S.cine.phase === 'photo')) skip.push(W.sentRange); skip.sort((a, b) => a[0] - b[0]); let a0 = 0; for (const r of skip) { if (r[0] > a0) gl.drawArrays(gl.TRIANGLES, a0, r[0] - a0); a0 = Math.max(a0, r[1]); } if (R.props.n > a0) gl.drawArrays(gl.TRIANGLES, a0, R.props.n - a0); }
       if (showShip) { if (R.shipFrame.n) { gl.bindVertexArray(R.shipFrame.vao); gl.drawArrays(gl.TRIANGLES, 0, R.shipFrame.n); }   // the frame, ladder and panel stay on the moon
-        if (shipLift) gl.uniform3f(u.uOfs, 0, shipLift, 0); gl.bindVertexArray(R.ship.vao); gl.drawArrays(gl.TRIANGLES, 0, R.ship.n); if (shipLift) gl.uniform3f(u.uOfs, 0, 0, 0); }
+        if (shipLift) gl.uniform3f(u.uOfs, 0, shipLift, 0); gl.bindVertexArray(R.ship.vao); gl.drawArrays(gl.TRIANGLES, 0, R.ship.n); if (shipLift) gl.uniform3f(u.uOfs, 0, 0, 0); } }
       gl.bindVertexArray(R.dyn.vao); if (lit) { for (const [o, n, s] of smear) { gl.uniform1f(u.uSmear, s); gl.drawArrays(gl.TRIANGLES, o, n); } gl.uniform1f(u.uSmear, 0); } else if (B.n) gl.drawArrays(gl.TRIANGLES, 0, B.n); };
     if (sceneOn) { gl.bindFramebuffer(gl.FRAMEBUFFER, R.shFbo); gl.viewport(0, 0, R.SM, R.SM); gl.enable(gl.DEPTH_TEST); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(R.depthP.p); gl.uniformMatrix4fv(R.depthP.u.uSVP, false, svp); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4); drawAll(R.depthP.u, false); gl.disable(gl.POLYGON_OFFSET_FILL); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.fbo); gl.viewport(0, 0, R.sw, R.sh); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST); gl.useProgram(R.sky.p); let u = R.sky.u; gl.uniform3fv(u.uF, cam.f); gl.uniform3fv(u.uR, cam.r); gl.uniform3fv(u.uU, cam.up); gl.uniform3fv(u.uJup, JUP); gl.uniform3fv(u.uSun, SUN);
-    gl.uniform1f(u.uDay, 0); gl.uniform1f(u.uHaze, sceneOn ? haze : 0); gl.uniform1f(u.uTan, cam.tn); gl.uniform1f(u.uAsp, asp); gl.uniform1f(u.uTime, t % 1000); gl.uniform1f(u.uJR, inGame && !S.cine ? .4 + (1 - S.left / 600) * .5 : inGame ? .34 : .55);
+    gl.uniform1f(u.uDay, 0); gl.uniform1f(u.uHaze, sceneOn ? haze : 0); gl.uniform1f(u.uTan, cam.tn); gl.uniform1f(u.uAsp, asp); gl.uniform1f(u.uTime, t % 1000); gl.uniform1f(u.uJR, space ? .6 : inGame && !S.cine ? .4 + (1 - S.left / 600) * .5 : inGame ? .34 : .55);
     gl.bindVertexArray(R.empty); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (sceneOn) { gl.enable(gl.DEPTH_TEST); gl.useProgram(R.world.p); u = R.world.u; gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uSVP, false, svp); gl.uniform3fv(u.uCam, cam.e); gl.uniform3fv(u.uDir, cam.f); gl.uniform3fv(u.uSun, SUN); gl.uniform3fv(u.uJup, JUP); gl.uniform1f(u.uTime, t % 1000); gl.uniform1f(u.uSunI, sunI); gl.uniform3f(u.uAmb, .05, .012, 0); gl.uniform3fv(u.uTint, TINTS); gl.uniform1f(u.uFlash, flash); gl.uniform1f(u.uSmear, 0); gl.uniform1f(u.uTerr, 0);
       const Ls = []; const fl = i => (Math.sin(t * (7 + i * 3.1)) > -.2 || Math.sin(t * 23.7 + i) > .3) ? 1 : .08;
@@ -18862,6 +18520,7 @@ function render(dt, now) {
       if (S && S.depart !== undefined) Ls.push([SHIP.x, sy + 1.1 + shipLift, SHIP.z, 170, 7]);
       if (S && S.cine && S.cine.phase === 'descent' && S.cine.t >= XCUT) { const c = S.cine, gy = groundY(START.x, START.z); Ls.push([START.x + 6, gy + Math.max(0, c.h) + 5, START.z - 4, 46, 1.1]); if (c.td) Ls.push([START.x, gy + 1, START.z, 40, 1.4 * Math.exp(-(c.t - c.tdT) * 6)]); }
       else if (S && S.cine && S.cine.phase === 'descent') { const c = S.cine, k = clamp(1 - c.h / 110, 0, 1); if (k > 0) Ls.push([cam.e[0], cam.e[1] - 1.5, cam.e[2] + 5, 130, k * k * (.55 + 1.15 * c.eng * (.86 + .14 * Math.sin(t * 31)))]); }   // her landing lamps, and the descent engine on the regolith ahead of the nose
+      if (lfShot === 'ext') { const E = lfExt(); if (E.q > 0 && E.q < 1.3) Ls.push([E.p[0], E.p[1], E.p[2], 50, 4.5 * Math.exp(-E.q * 2.6)]); }   // it lights the bell and the tanks from below as it burns
       if (S && S.stage === 3 && S.launchT > LAUNCH_HOLD) Ls.push([SHIP.x, sy - 4 + shipLift, SHIP.z, 70 + shipLift * .4, 2.2]);   // the engine, well below the cabin: it lights the ground, not your lap
       Ls.sort((a, b) => Math.hypot(a[0] - cam.e[0], a[2] - cam.e[2]) - a[3] - Math.hypot(b[0] - cam.e[0], b[2] - cam.e[2]) + b[3]); const lp = new Float32Array(32), li = new Float32Array(8); for (let i = 0; i < 8 && i < Ls.length; i++) { lp.set(Ls[i].slice(0, 4), i * 4); li[i] = Ls[i][4]; } gl.uniform4fv(u.uLP, lp); gl.uniform1fv(u.uLI, li);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, R.shTex); gl.uniform1i(u.uSh, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, R.tex); gl.uniform1i(u.uTex, 0);
@@ -18904,7 +18563,6 @@ function showEnd() {
     const r = mulberry(CREW.indexOf(c) * 31 + 7); for (let i = 0; i < 3; i++) { const y = 30 + ((r() * 400) | 0), h = 6 + ((r() * 14) | 0), o = ((r() * 30) | 0) - 15; x.drawImage(x.canvas, 0, y, 384, h, o, y, 384, h); }
     $('endH').textContent = 'DUPLICATION COMPLETE'; $('endP').textContent = `${c.name} did not reach Argus A-2. The helmet feed is still transmitting.`; }
   else if (S.over === 'taken') { x.fillStyle = '#000'; x.fillRect(0, 0, 384, 480); $('endH').textContent = 'NO ONE ABOARD'; $('endP').textContent = `ERV Ithaca was found on station round Callisto with her hatches sealed. ${c.name} had docked with her. The deck cameras show something walking the spine with a ring of keys.`; }
-  else if (S.over === 'cut') { $('endH').textContent = 'THE KEY WAS FINISHED'; $('endP').textContent = `Three cuts were taken from ${c.name} aboard ERV Ithaca. A key cut to that pattern opens exactly one thing. The helmet feed ends eleven seconds later.`; }
   else if (S.over === 'home') { $('endH').textContent = 'END OF RECONSTRUCTION'; $('endP').textContent = `Helmet recorder HR-${CREW.indexOf(c) + 1}, ${c.name}. Odyssey 9, March 23 to August 29, 2011.`; }
   else if (S.over === 'crush') { $('endH').textContent = 'VEHICLE DEPARTED'; $('endP').textContent = `Argus A-2 lifted on its window at 23:47 UTC with no one aboard. ${c.name} was still on the surface.`; }
   else { const left = S.foes.filter(f => f.kind === 'crew').length, reached = CREW.length - 1 - (S.taken || 0) - 0; $('endH').textContent = 'BURN COMPLETE'; $('endP').textContent = `${c.name} cleared Jovian orbit with ${m}:${s} to spare. ${(S.taken || 0) >= 4 ? 'No one else came back.' : (S.taken || 0) ? `${S.taken} of the crew were taken on the surface.` : 'The rest of the crew were still on the surface.'} A second biological signature was later found aboard.`; }
@@ -18944,19 +18602,60 @@ const ARM_INFO = {
   gyrojet: ['GYROJET MARK I', '13 mm rocket pistol, six rounds. No recoil. The round is still gaining speed as it leaves, so it hits harder far than near.'],
   laser: ['LASER PISTOL, 1984 PATTERN', 'Soviet cosmonaut prototype. Eight pyrotechnic flash cartridges. Made to burn out optics and eyes, not to wound.'] };
 const CREW_ARM = { baker: 'makarov', waldron: 'tp82', algo: 'gyrojet', bart: 'laser', watkins: 'tp82' };
-let selIdx = 0;
+/* Page 2 of the file. For now there is one way in, as Baker, the one who came back, and what the page offers is his
+   sidearm: all four of the pistols that came down in the pod, each photographed, so they can be looked at and one taken.
+   The crew sheet it used to be is kept whole: set PICK to 'crew' and the page lists the five of them again, each going
+   out with the sidearm issued to them. */
+const PICK = 'arms', START_AS = Math.max(0, CREW.findIndex(c => c.id === 'baker'));
+const GUNS = ['makarov', 'tp82', 'gyrojet', 'laser'];
+const GUN_ROLE = { makarov: 'Service pistol, 9 x 18 mm', tp82: 'Survival pistol, three barrels', gyrojet: 'Rocket pistol, 13 mm', laser: 'Flash pistol, pyrotechnic' };
+const GUN_USE = { makarov: 'The quickest of the four to fire, with a light kick. It does the same thing at every range.',
+  tp82: 'Slow to fire and it kicks hard, with half the rounds of the Makarov. Two of the crew trained on it.',
+  gyrojet: 'No recoil. The rocket is still gaining speed as it leaves: weak inside a few metres, hardest past twelve. Quieter than a pistol.',
+  laser: 'Does not wound: it blinds whatever is looking at you, for a long time. Slow, worked by hand. Nearly silent.' };
+let selIdx = PICK === 'arms' ? Math.max(0, GUNS.indexOf(CREW_ARM.baker)) : START_AS;
+if (PICK === 'arms') { const q = k => document.querySelector('#pg2 [data-k="' + k + '"]'); if (q('h5')) q('h5').innerHTML = '5.0 <u>SIDEARM ISSUE</u>';
+  if (q('p5')) q('p5').textContent = ''; if (q('go')) q('go').textContent = 'RECONSTRUCTION RUNS WITH THIS SIDEARM'; }
+/* A photograph of each sidearm for the file: its own model, bare of the glove, laid across a grey card and drawn the way a
+   copy camera would see it, from its left side and a little above, with a rule beside it for size. */
+const GUNPIC = {};
+function gunPic(id) { if (GUNPIC[id]) return GUNPIC[id]; const W = 384, H = 480, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#a6a49d'); g.addColorStop(1, '#6d6c67'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  try { const B = makeBatch(60000); armModel(id).emit(B, { hand: false, slide: 0, hammer: 1, trigger: 0, rounds: 12, flash: 0 }); const d = B.d, n = (B.n / 3) | 0; if (!n) throw 0;
+    const az = .38, el = .26, f = [Math.cos(el) * Math.cos(az), -Math.sin(el), Math.cos(el) * Math.sin(az)], r = V3.norm(V3.cross(f, [0, 1, 0])), u = V3.cross(r, f), L = V3.norm([-f[0] * .55 + u[0] * .75 - r[0] * .35, -f[1] * .55 + u[1] * .75 - r[1] * .35, -f[2] * .55 + u[2] * .75 - r[2] * .35]);
+    const th = -.5, ct = Math.cos(th), st = Math.sin(th), P = new Float32Array(B.n * 3); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < B.n; i++) { const o = i * STRIDE, a = d[o] * r[0] + d[o + 1] * r[1] + d[o + 2] * r[2], b = d[o] * u[0] + d[o + 1] * u[1] + d[o + 2] * u[2], sx = a * ct - b * st, sy = a * st + b * ct;
+      P[i * 3] = sx; P[i * 3 + 1] = sy; P[i * 3 + 2] = d[o] * f[0] + d[o + 1] * f[1] + d[o + 2] * f[2]; if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy; }
+    const k = Math.min((W - 30) / (x1 - x0), (H - 84) / (y1 - y0)), X = i => W / 2 + (P[i * 3] - (x0 + x1) / 2) * k, Y = i => H / 2 - 12 - (P[i * 3 + 1] - (y0 + y1) / 2) * k, ALB = { 0: 1, 1: .9, 2: .3, 3: .8, 16: .9 };
+    const order = Array.from({ length: n }, (_, t) => t).sort((a, b) => (P[b * 9 + 2] + P[b * 9 + 5] + P[b * 9 + 8]) - (P[a * 9 + 2] + P[a * 9 + 5] + P[a * 9 + 8]));   // far ones first
+    const G = document.createElement('canvas'); G.width = W; G.height = H; const g = G.getContext('2d'); g.lineJoin = 'round'; g.lineWidth = .7;
+    for (const t of order) { const i = t * 3, o = i * STRIDE; let nx = d[o + 6] + d[o + 18] + d[o + 30], ny = d[o + 7] + d[o + 19] + d[o + 31], nz = d[o + 8] + d[o + 20] + d[o + 32]; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl; if (nx * f[0] + ny * f[1] + nz * f[2] > 0) { nx = -nx; ny = -ny; nz = -nz; }
+      const lit = .42 + .95 * Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), al = ALB[d[o + 5]] === undefined ? .5 : ALB[d[o + 5]], v = Math.round(255 * (1 - Math.exp(-al * (d[o + 9] + d[o + 21] + d[o + 33]) / 3 * lit * 1.35)));
+      g.fillStyle = g.strokeStyle = `rgb(${v},${v},${Math.round(v * .97)})`; g.beginPath(); g.moveTo(X(i), Y(i)); g.lineTo(X(i + 1), Y(i + 1)); g.lineTo(X(i + 2), Y(i + 2)); g.closePath(); g.fill(); g.stroke(); }
+    // the shadow it lays on the card, then the thing itself
+    { const Sd = document.createElement('canvas'); Sd.width = W; Sd.height = H; const q = Sd.getContext('2d'); q.drawImage(G, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#000'; q.fillRect(0, 0, W, H); x.globalAlpha = .1; for (let j = 0; j < 5; j++) x.drawImage(Sd, 7 + j * 1.5, 9 + j * 2); x.globalAlpha = 1; }
+    x.drawImage(G, 0, 0);
+    { const len = .05 * k, bx = 26, by = H - 34; x.fillStyle = '#f2f0e8'; x.fillRect(bx, by, len, 3); for (let j = 0; j <= 5; j++) x.fillRect(bx + len * j / 5 - .5, by - (j % 5 ? 4 : 8), 1.2, j % 5 ? 4 : 8); x.font = '500 13px "IBM Plex Mono", monospace'; x.fillText('5 CM', bx, by + 18); }
+  } catch (e) { }
+  return GUNPIC[id] = c; }
+const sheetN = () => PICK === 'arms' ? GUNS.length : CREW.length;
+const sheetRows = () => PICK === 'arms' ? GUNS.map(id => ({ id, name: ARM_INFO[id][0], role: GUN_ROLE[id], pic: gunPic(id) })) : CREW.map(c => ({ id: c.id, name: c.name, role: c.role, pic: PCAN[c.id] }));
+function sheetGo(i) { if (typeof i === 'number') selIdx = i; if (PICK === 'arms') { ARM_PICK = GUNS[selIdx]; startRun(START_AS); } else { ARM_PICK = null; startRun(selIdx); } }
 /* The crew sheet is a personnel record on paper, and the paper is drawn by the folder (PAGE-B). What is built here is the
    record as words, in elements laid over the paper where the boxes are: the folder reads the sheet's entries from these,
    and they are what is pressed and read aloud. fileSheet is the folder's hook: called when the entries or a face change. */
 let fileSheet = null;
-function showRec() { const c = CREW[selIdx], a = ARM_INFO[CREW_ARM[c.id]], box = $('crec'); if (!box) return;
-  box.innerHTML = `<div class="cf big"><label>1. NAME</label>${c.name}</div><div class="cf"><label>2. POSITION</label>${c.role}</div><div class="cf"><label>3. HELMET RECORDER</label>HR-${selIdx + 1} &nbsp; ${c.tag.split(' ')[0]}</div><div class="cf w"><label>4. BACKGROUND</label>${c.bio}</div><div class="cf w"><label>5. CHARACTERISTICS</label>${c.trait}</div><div class="cf w"><label>6. SIDEARM ISSUED</label><b>${a[0]}</b><br>${a[1]}</div>`;
-  const go = $('crewGo'); if (go) go.onclick = () => startRun(selIdx);
+function showRec() { const box = $('crec'); if (!box) return;
+  if (PICK === 'arms') { const id = GUNS[selIdx], a = ARM_INFO[id], who = CREW.filter(c => CREW_ARM[c.id] === id).map(c => c.name).join(', ');
+    box.innerHTML = `<div class="cf big"><label>1. DESIGNATION</label>${a[0]}</div><div class="cf"><label>2. TYPE</label>${GUN_ROLE[id].split(',')[0]}</div><div class="cf"><label>3. ROUNDS CARRIED</label>${ARM_SPEC[id].n}</div><div class="cf w"><label>4. DESCRIPTION</label>${a[1]}</div><div class="cf w"><label>5. ISSUED ON THE FLIGHT TO</label>${who}</div><div class="cf w"><label>6. HANDLING</label>${GUN_USE[id]}</div>`; }
+  else { const c = CREW[selIdx], a = ARM_INFO[CREW_ARM[c.id]];
+    box.innerHTML = `<div class="cf big"><label>1. NAME</label>${c.name}</div><div class="cf"><label>2. POSITION</label>${c.role}</div><div class="cf"><label>3. HELMET RECORDER</label>HR-${selIdx + 1} &nbsp; ${c.tag.split(' ')[0]}</div><div class="cf w"><label>4. BACKGROUND</label>${c.bio}</div><div class="cf w"><label>5. CHARACTERISTICS</label>${c.trait}</div><div class="cf w"><label>6. SIDEARM ISSUED</label><b>${a[0]}</b><br>${a[1]}</div>`; }
+  const go = $('crewGo'); if (go) go.onclick = sheetGo;
   if (fileSheet) fileSheet(1); }
 function buildSelect() { const box = $('crew'); if (!box) return; box.innerHTML = '';
-  CREW.forEach((c, i) => { const r = document.createElement('div'); r.className = 'crow hit' + (i === selIdx ? ' on' : ''); r.tabIndex = 0; r.setAttribute('role', 'button'); r.setAttribute('aria-pressed', i === selIdx); r.innerHTML = `<b>${c.name}</b><br>${c.role}`;
+  sheetRows().forEach((c, i) => { const r = document.createElement('div'); r.className = 'crow hit' + (i === selIdx ? ' on' : ''); r.tabIndex = 0; r.setAttribute('role', 'button'); r.setAttribute('aria-pressed', i === selIdx); r.innerHTML = `<b>${c.name}</b><br>${c.role}`;
     const pick = () => { selIdx = i; for (const q of box.children) { q.classList.toggle('on', q === r); q.setAttribute('aria-pressed', q === r); } showRec(); };
-    r.addEventListener('click', pick); r.addEventListener('dblclick', () => startRun(i)); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (selIdx === i) startRun(i); else pick(); } }); box.appendChild(r); });
+    r.addEventListener('click', pick); r.addEventListener('dblclick', () => sheetGo(i)); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (selIdx === i) sheetGo(i); else pick(); } }); box.appendChild(r); });
   if (fileSheet) fileSheet(0); showRec(); }
 /* PAGE-A-END */
 function buildVoiceBank() {
@@ -19171,12 +18870,12 @@ function bindUI() {
       struck(x, cls, 386, 46, 17, 17); struck(x, cls, 388, 965, 17, 19);
       lines(K(pg2, 'rno')).forEach((l, i) => type(x, l, RX, 31 + i * 16, { s: 11, a: 'r', ls: .02, j: .5 }));
       head(x, K(pg2, 'h5'), 94, BODY); para(x, K(pg2, 'p5').textContent, LX, 113, COLS, LEAD, 5, BODY);
-      x.fillStyle = '#000'; const R = (a, b, w, h) => x.fillRect(a, b, w, h), rx = f.x + f.ro, rw = f.w - f.ro, rh = f.h / CREW.length;
+      x.fillStyle = '#000'; const R = (a, b, w, h) => x.fillRect(a, b, w, h), rx = f.x + f.ro, rw = f.w - f.ro, rh = f.h / sheetN();
       R(f.x, f.y, f.w, 1.6); R(f.x, f.y + f.h, f.w, 1.2); R(f.x, f.y, 1.6, f.h); R(f.x + f.w - 1.6, f.y, 1.6, f.h + 62); R(rx, f.y, 1.4, f.h); R(f.x, f.y, 1.6, f.h + 62); R(f.x, f.y + f.h + 62, f.w, 1.6);
       let y = f.y; const lab = [...$('crec').querySelectorAll('label')].map(e => e.textContent);
       f.rows.forEach((h, i) => { if (i < 3) { if (i) R(rx + f.ph, y, rw - f.ph, 1); } else R(rx, y, rw, 1); if (lab[i]) type(x, lab[i], (i < 3 ? rx + f.ph : rx) + 7, y + 12.5, { s: 8, ls: .12 }); y += h; }); R(rx + f.ph, f.y, 1, f.rows[0] + f.rows[1] + f.rows[2]);
       type(x, lines(K(pg2, 'go'))[0], FLAG.begin[0] - 12, f.y + f.h - 30 + 3.4, { s: 9, ls: .1, a: 'r' });
-      CREW.forEach((c, i) => { const ry = f.y + i * rh; if (i) R(f.x, ry, f.ro, 1); pic(x, face(c.id), f.x + 12, ry + (rh - 70) / 2, 56, 70, k, 1.25, -.06); x.lineWidth = .9; x.strokeStyle = '#000'; x.strokeRect(f.x + 12, ry + (rh - 70) / 2, 56, 70);
+      sheetRows().forEach((c, i) => { const ry = f.y + i * rh; if (i) R(f.x, ry, f.ro, 1); pic(x, c.pic, f.x + 12, ry + (rh - 70) / 2, 56, 70, k, 1.25, -.06); x.lineWidth = .9; x.strokeStyle = '#000'; x.strokeRect(f.x + 12, ry + (rh - 70) / 2, 56, 70);
         const nm = wrap(c.name, 17, 0), rl = wrap(c.role, 19, 0), th = nm.length * 15 + rl.length * 14; let ty = ry + (rh - th) / 2 + 11; nm.forEach(l => { type(x, l, f.x + 80, ty, { s: 11.5, w: 500, ls: .04, j: .5 }); ty += 15; }); rl.forEach(l => { type(x, l, f.x + 80, ty, { s: 10.5, ls: .04, j: .5 }); ty += 14; });
         x.strokeRect(f.x + f.ro - 22, ry + 9, 11, 11); });
       { const nr = runs(K(pg2, 'notes'))[0], ny = f.y + f.h; let cx = f.x + 10, cy = ny + 30; type(x, nr[0].t, f.x + 7, ny + 12.5, { s: 8, ls: .12 }); const p = 10.5 * (em(400) + .03);
@@ -19186,7 +18885,7 @@ function bindUI() {
       xerox(I, k, 12);
       const C = mk(PW * k, PH * k), c = C.getContext('2d'); c.scale(k, k); paper(c, PW, PH, 44); c.drawImage(I, 0, 0, PW, PH); binding(c, k, 0);
       T.pg2s = C; T.pg2 = mk(PW * k, PH * k); T.pg2k = k; T.pg2.getContext('2d').drawImage(C, 0, 0); sheet(1); }
-    function sheet(quiet) { if (!T.pg2) return; const k = T.pg2k, f = FORM, c = T.pg2.getContext('2d'), rx = f.x + f.ro, rw = f.w - f.ro, rh = f.h / CREW.length, who = CREW[selIdx];
+    function sheet(quiet) { if (!T.pg2) return; const k = T.pg2k, f = FORM, c = T.pg2.getContext('2d'), rx = f.x + f.ro, rw = f.w - f.ro, rh = f.h / sheetN(), who = sheetRows()[selIdx];
       c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(T.pg2s, Math.round((f.x - 6) * k), Math.round((f.y - 6) * k), Math.round((f.w + 12) * k), Math.round((f.h + 8) * k), Math.round((f.x - 6) * k), Math.round((f.y - 6) * k), Math.round((f.w + 12) * k), Math.round((f.h + 8) * k)); c.setTransform(k, 0, 0, k, 0, 0);
       // the entries, typed into the boxes
       const I = mk(rw * k, f.h * k), x = I.getContext('2d'); x.scale(k, k); let y = 0; const E = { s: 12.5, ls: .02, j: .7, al: .97 }, cols = Math.floor((rw - 22) / (12.5 * (em(400) + .02)));
@@ -19199,7 +18898,7 @@ function bindUI() {
       // his photograph: a real print, a little crooked in its box, with the light on it
       { const pw = 148, ph = 185, px = rx + (f.ph - pw) / 2 + 1, py = f.y + (f.rows[0] + f.rows[1] + f.rows[2] - ph) / 2 + 1, r = rng(selIdx * 7 + 3), ang = (r() - .5) * .04;
         c.save(); c.translate(px + pw / 2, py + ph / 2); c.rotate(ang); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 5 * k; c.shadowOffsetX = 1.6 * k; c.shadowOffsetY = 2.6 * k; c.fillStyle = '#efede6'; c.fillRect(-pw / 2 - 5, -ph / 2 - 5, pw + 10, ph + 10); c.shadowColor = 'transparent';
-        c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(photo(face(who.id), pw, ph, k, selIdx + 3), -pw / 2, -ph / 2, pw, ph);
+        c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(photo(who.pic, pw, ph, k, selIdx + 3), -pw / 2, -ph / 2, pw, ph);
         c.globalCompositeOperation = 'multiply'; let g = c.createRadialGradient(0, -10, 40, 0, 0, 130); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(150,150,150,1)'); c.fillStyle = g; c.fillRect(-pw / 2, -ph / 2, pw, ph); c.globalCompositeOperation = 'source-over';
         g = c.createLinearGradient(-pw / 2, -ph / 2, pw / 2, ph / 2); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(.3, 'rgba(255,255,255,.03)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(-pw / 2 - 5, -ph / 2 - 5, pw + 10, ph + 10);
         c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = .6; c.strokeRect(-pw / 2, -ph / 2, pw, ph); c.restore(); }
@@ -19436,7 +19135,7 @@ void main(){ vec3 l=pow(texture(uS,vUv).rgb,vec3(2.2)), g=pow(textureLod(uS,vUv,
       if (!covLast) drawCover();
       if (r > .001 && X.blank && X.coverIn && X.pg1 && X.pg2) { let above = [PX + PW / 2, PY + PH / 2, PW / 2, PH / 2, 0, .9, .8]; const us = [[1.7, 1.3, .0019], [-1.3, 2.1, -.0013], [.8, -.9, .0007]];
         M.under.forEach((m, i) => { const n = us[i + 1], oc = n ? [PX + PW / 2 + n[0], PY + PH / 2 + n[1], PW / 2, PH / 2, n[2], 1, .8] : above; put(m, { m: 2, t0: X.blank.t, sz: [PW, PH], oc: [oc] }); });
-        put(M.p2, { m: 2, t0: X.pg2.t, sz: [PW, PH], oc: [[PX + PW / 2, PY + PH / 2, PW / 2, PH / 2, 0, .7, .8 * flat]], hov: st.row >= 0 && st.stage === 2 ? [FORM.x / PW, (FORM.y + st.row * FORM.h / CREW.length) / PH, (FORM.x + FORM.ro) / PW, (FORM.y + (st.row + 1) * FORM.h / CREW.length) / PH] : null });
+        put(M.p2, { m: 2, t0: X.pg2.t, sz: [PW, PH], oc: [[PX + PW / 2, PY + PH / 2, PW / 2, PH / 2, 0, .7, .8 * flat]], hov: st.row >= 0 && st.stage === 2 ? [FORM.x / PW, (FORM.y + st.row * FORM.h / sheetN()) / PH, (FORM.x + FORM.ro) / PW, (FORM.y + (st.row + 1) * FORM.h / sheetN()) / PH] : null });
         { flagShade(PX + FLAG.begin[0], PY + FLAG.begin[1], Z_P2 + .3, 2, 1.8 + 2.2 * hv.begin, .5); put(M.fB, { m: 3, t0: X.flags.t, gain: 1 + .14 * hv.begin }); }
         gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); put(M.p1, { m: 2, t0: X.pg1.t, t1: X.blank.t, bk: 0, ghost: .1, sz: [PW, PH], self: covLast ? null : [Z_P1] });
         gl.depthMask(false); if (flat > 0) flagShade(PX + FLAG.sign[0], PY + FLAG.sign[1], Z_P1 + .3, 1, 1.8 + 2.2 * hv.sign, .5 * flat); put(M.fS, { m: 3, t0: X.flags.t, gain: 1 + .14 * hv.sign, cast: 0 }); gl.depthMask(true); gl.disable(gl.DEPTH_TEST); }
