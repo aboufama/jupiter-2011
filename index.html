@@ -214,11 +214,11 @@ button:hover,button:focus-visible{border-color:var(--amber);color:var(--amber)}
 <div class="screen" id="file">
   <div class="panel">
     <h2>MISSION FILE: ODYSSEY 9</h2>
-    <p>Launched March 26, 2011. Five crew. Destination: Callisto, second largest moon of Jupiter, to survey the surface and return.</p>
-    <p>On August 29, 2011 at 07:30 UTC the surface party reported figures standing on the ridgeline.</p>
+    <p>Odyssey 9 reached Callisto, second largest moon of Jupiter, on March 26, 2011. Five crew. Five months to survey the surface and return.</p>
+    <p>In August the cameras left at the landing site began to photograph figures standing on the ridgeline.</p>
+    <p>On August 29, 2011 at 07:30 UTC Odyssey 9 was abandoned in orbit. All five rode escape pod EP-2 down to the landing site. EP-2 has no ascent stage. Odyssey 9 did not hold station.</p>
     <p>By 23:47 UTC all five helmet feeds had been lost. One crew member came home.</p>
-    <p>The surface party rode escape pod EP-2 down. EP-2 has no ascent stage. Odyssey 9 did not hold station.</p>
-    <p>Your objective is the only one that matters: reach Argus A-2, the unmanned ascent vehicle at the head of the valley, restart its reactor, climb aboard, and burn before its window closes.</p>
+    <p>You are that one: Mission Commander Case O. Baker. Your objective is the only one that matters: reach Argus A-2, the unmanned ascent vehicle at the head of the valley, north. Restart its reactor, climb aboard, and be on it when it lifts at 07:52 UTC.</p>
     <p class="keys"><b>W A S D</b> move &nbsp; <b>MOUSE</b> look &nbsp; <b>SHIFT</b> run &nbsp; <b>SPACE</b> jump &nbsp; <b>C</b> crouch &nbsp; <b>E</b> hold to use &nbsp; <b>F</b> lamp &nbsp; <b>CLICK</b> fire &nbsp; <b>Q</b> ability &nbsp; <b>M</b> open mic</p>
     <div class="row"><button data-back>BACK</button></div>
   </div>
@@ -16086,7 +16086,7 @@ function auInit() {
     AU.voice = C.createGain(); const vh = C.createBiquadFilter(); vh.type = 'highpass'; vh.frequency.value = 170; const vp = C.createBiquadFilter(); vp.type = 'peaking'; vp.frequency.value = 2600; vp.Q.value = .9; vp.gain.value = 5;
     const vl = C.createBiquadFilter(); vl.type = 'lowpass'; vl.frequency.value = 6200; const vs = C.createWaveShaper(), vc = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; vc[i] = Math.tanh(x * 1.5) / Math.tanh(1.5); } vs.curve = vc;
     AU.voiceVol = C.createGain(); AU.voiceVol.gain.value = .75; AU.voice.connect(vh); vh.connect(vp); vp.connect(vl); vl.connect(vs); vs.connect(AU.voiceVol); AU.voiceVol.connect(comp);
-    AU.duck = dur => { const t = C.currentTime, g = AU.bed.gain; g.cancelScheduledValues(t); g.setTargetAtTime(.32, t, .05); g.setTargetAtTime(1, t + Math.max(.3, dur), .35); }; }
+    AU.duck = dur => { const t = C.currentTime, g = AU.bed.gain; g.cancelScheduledValues(t); g.setTargetAtTime(.24, t, .05); g.setTargetAtTime(1, t + Math.max(.3, dur), .35); }; }
   AU.stat = C.createGain(); AU.stat.gain.value = .012; const sb = C.createBiquadFilter(); sb.type = 'bandpass'; sb.frequency.value = 3200; sb.Q.value = .6; loop().connect(sb); sb.connect(AU.stat); AU.stat.connect(AU.master);
   AU.hiss = C.createGain(); AU.hiss.gain.value = .018; const hb = C.createBiquadFilter(); hb.type = 'highpass'; hb.frequency.value = 6000; loop().connect(hb); hb.connect(AU.hiss); AU.hiss.connect(AU.master);
   AU.droneG = C.createGain(); AU.droneG.gain.value = 0; const dl = C.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 150; AU.dr = [];
@@ -16151,9 +16151,12 @@ const VOICE = {
   events: ['spot', 'panic', 'hurt', 'calm', 'death'],
   // default cuts: [media, start, end]. Found by loudness and pitch analysis of the recordings in transcript order.
   // They have not been checked by ear; adjust them in the Voice Bank screen (saved on this computer).
+  /* The first eight seconds of the flight recorder are one exchange and are cut as one: Algo's call (speech from 0.82 to 3.16 s, cut with room either side so the
+     first consonant and the tail of the last word are both in it), the answer (KEIS three times, 3.42 to 5.3) and his name said twice (5.68 to 7.92). `spot` is the
+     three KEIS alone, which is also what every KEI's own call is sliced out of; `call` is the whole answer as the loop carries it after his; `name` is his name. */
   cuts: {
-    algo: { panic: [['box', .85, 3.2]], death: [['box', 5.65, 7.9]] },
-    entity: { spot: [['box', 3.4, 5.2]] },
+    algo: { panic: [['box', .76, 3.34]] },
+    entity: { spot: [['box', 3.4, 5.3]], call: [['box', 3.4, 7.94]], name: [['box', 5.66, 7.94]] },
     watkins: { spot: [['box', 8.1, 10.25]], panic: [['box', 19.9, 24.7]] },
     bart: { panic: [['box', 11.75, 13.5]] },
     waldron: { spot: [['box', 13.85, 15.8]] },
@@ -16173,17 +16176,28 @@ const VOICE = {
   sources(sp, ev) { const f = (this.files[sp] || {})[ev] || []; if (f.length) return f.map(el => ({ el })); return (((this.cuts[sp] || {})[ev]) || []).map(c => ({ cut: c })); },
   live(m) { return m.buf || (m.el && !m.dead); },
   has(sp, ev) { return this.sources(sp, ev).some(s => s.el || this.live(this.media[s.cut[0]])); },
+  /* How hard a cut is played. The recordings are not all at one level: the flight recorder is against the stops from end to end, the Baker footage is a third of
+     that. Each cut is measured once (its loudness, and its highest peak) and played so that its loud parts sit just under the knee of the voice line's limiter.
+     Played at one gain for all, as they were, the flight recorder went into that limiter at twice full scale and came out squared off: loud, and no longer words. */
+  level(m, t0, t1) { const k = t0 + ':' + t1; m.lv = m.lv || {}; if (m.lv[k]) return m.lv[k]; const d = m.buf.getChannelData(0), sr = m.buf.sampleRate, a = Math.max(0, (t0 * sr) | 0), b = Math.min(d.length, (t1 * sr) | 0); let pk = 1e-4, ss = 0, n = 0;
+    for (let i = a; i < b; i += 3) { const v = d[i]; if (v > pk) pk = v; else if (-v > pk) pk = -v; ss += v * v; n++; } const rms = Math.sqrt(ss / Math.max(1, n)) || 1e-4; return m.lv[k] = Math.max(.4, Math.min(3, .32 / rms, 1.2 / pk)); },
+  lastDur: 0,   // how long the source just started will take to say, in seconds: the loop is held for it (see say)
   // play one source. opts.dup = the duplicate's version: slowed, and doubled when the audio can be processed.
   playSource(src, opts) {
     if (!AU.ctx) return false; opts = opts || {}; const rate = opts.dup ? .8 : 1;
-    if (src.el) { const a = src.el.cloneNode(); a.src = src.el.src; a.playbackRate = rate; if ('preservesPitch' in a) a.preservesPitch = false; a.volume = Math.min(1, AU.vol * .35); a.play().catch(() => { }); this.playing.push(a); a.addEventListener('ended', () => { this.playing = this.playing.filter(p => p !== a); }); noise(AU.radio, now(), .08, 'bandpass', 1800, 1, .3); return true; }
-    const [mk, t0, t1] = src.cut, m = this.media[mk], dur = t1 - t0, C = AU.ctx, t = C.currentTime + .05;
-    if (m.buf) { const play = (r, delay, vol) => { const s = C.createBufferSource(); s.buffer = m.buf; s.playbackRate.value = r; const g = C.createGain(); g.gain.value = vol; s.connect(g); g.connect(AU.voice || AU.radio); s.start(t + delay, t0, dur); };
-      if (opts.dup) { play(.82, 0, 1.5); play(.74, .35, .8); } else play(1, 0, 2.1); if (AU.duck) AU.duck(dur / rate + (opts.dup ? .5 : .1)); noise(AU.radio, t, .08, 'bandpass', 1800, 1, .3); return true; }
-    if (m.el) { try { m.el.currentTime = t0; m.el.playbackRate = rate; m.el.volume = Math.min(1, AU.vol * .35);
+    if (src.el) { const a = src.el.cloneNode(); a.src = src.el.src; a.playbackRate = rate; if ('preservesPitch' in a) a.preservesPitch = false; a.volume = Math.min(1, AU.vol * .35); a.play().catch(() => { }); this.playing.push(a); a.addEventListener('ended', () => { this.playing = this.playing.filter(p => p !== a); }); noise(AU.radio, now(), .08, 'bandpass', 1800, 1, .3); this.lastDur = (isFinite(src.el.duration) && src.el.duration > 0 ? src.el.duration : 3) / rate; return true; }
+    const [mk, t0, t1] = src.cut, m = this.media[mk], dur = t1 - t0, C = AU.ctx, t = C.currentTime + .05; this.lastDur = dur / (opts.dup ? .74 : 1) + (opts.dup ? .35 : 0);
+    /* A cut is played whole and at its own level. It comes up from nothing over its first hundredth of a second and is let down over its last few, so neither
+       end is a click and neither end takes a syllable with it. */
+    if (m.buf) { const lv = this.level(m, t0, t1), play = (r, delay, k) => { const s = C.createBufferSource(), g = C.createGain(), a = t + delay, len = dur / r, v = lv * k; s.buffer = m.buf; s.playbackRate.value = r;
+        g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(v, a + .012); g.gain.setValueAtTime(v, a + Math.max(.02, len - .06)); g.gain.linearRampToValueAtTime(0, a + len); s.connect(g); g.connect(AU.voice || AU.radio); s.start(a, t0, dur); };
+      if (opts.dup) { play(.82, 0, .72); play(.74, .35, .38); } else play(1, 0, 1); if (AU.duck) AU.duck(this.lastDur + .15); noise(AU.radio, t, .08, 'bandpass', 1800, 1, .3); return true; }
+    if (m.el) { try { m.el.currentTime = t0; m.el.playbackRate = rate; m.el.volume = Math.min(1, AU.vol * .35); this.lastDur = dur / rate + .3;
         // a streamed element can accept play() and then never produce a sample; if it has not moved, say the line instead
         let failed = false; const fail = () => { if (failed) return; failed = true; try { m.el.pause(); } catch (e) { } m.dead = true; if (opts.fail) opts.fail(); };
-        const pr = m.el.play(); if (pr && pr.catch) pr.catch(fail); clearTimeout(m.stopT); m.stopT = setTimeout(() => m.el.pause(), dur * 1000 / rate);
+        /* it is stopped where the cut ends in the recording, not after a count from when it was asked for: a stream takes its time to seek, and a count
+           started before the first sample took that time off the end of the line */
+        const pr = m.el.play(); if (pr && pr.catch) pr.catch(fail); clearInterval(m.stopT); m.stopT = setInterval(() => { if (m.el.paused || m.el.currentTime >= t1) { clearInterval(m.stopT); try { m.el.pause(); } catch (e) { } } }, 30);
         setTimeout(() => { if (!(m.el.currentTime > t0 + .05)) fail(); }, 450); return true; } catch (e) { } }
     return false;
   },
@@ -16391,7 +16405,7 @@ const shDone = X => X.bus + (X.core === 2 ? 1 : 0) + X.valve;
 // ---------------------------------------------------------------- boarding
 function shipBegin() {
   const p = P(), r = mulberry(4409 + S.crewIdx * 13);
-  S.mode = 'ship'; S.stage = 4; S.foes = []; S.lines = []; S.prints = []; S.dust = []; S.brass = []; S.white = 0; S.shake = 0; S.glitch = .1; S.signal = .9; S.prox = 0; S.near = null; S.climb = null; S.over = null; S.killer = null; S.depart = undefined; S.freeze = 0; S.burst = 0; S.scan = [];
+  S.mode = 'ship'; S.stage = 4; S.foes = []; S.lines = []; S.sayQ = []; S.sayHold = 0; S.prints = []; S.dust = []; S.brass = []; S.white = 0; S.shake = 0; S.glitch = .1; S.signal = .9; S.prox = 0; S.near = null; S.climb = null; S.over = null; S.killer = null; S.depart = undefined; S.freeze = 0; S.burst = 0; S.scan = [];
   Object.assign(p, { x: 26.5, z: 36.5, yaw: -Math.PI / 2, pitch: 0, vx: 0, vz: 0, y: 0, lift: 0, air: 0, stam: 1, lamp: true, hold: 0, holdId: null, eye: 1.66, kickP: 0, kickY: 0, fovK: 0, bob: 0, stepD: 0, low: false, crouch: false, running: false, fireT: 9, fireBuf: 0, hitT: 9 });
   p.ammo = armSpec().n;   // a full load as you come aboard
   const X = S.sh = { t: 0, r, bus: 0, core: 0, valve: 0, burn: 0, burnT: 0, power: 0, hide: null, det: 0, noise: null, hunts: 0, said: {}, useWas: true, valveT: 0, scanT: 0,
@@ -16599,26 +16613,26 @@ function wardenStep(dt, p, X) {
 // ---------------------------------------------------------------- the radio aboard
 function shRadio(dt, p, X, dw) {
   if (X.t > 6.2 && shOnce('reload')) { say('SUIT', `SIDEARM RELOADED. ${p.ammo} ROUNDS.`); if (AU.ctx) sfx.click(); }
-  if (X.t > 8.5 && shOnce('n1')) say('NICK (CAPCOM)', 'You are aboard Ithaca. She has been parked cold round Callisto for two years. There is nobody on her.');
-  if (X.t > 17 && shOnce('n2')) say('NICK (CAPCOM)', 'Wake her up. Main bus in the reactor room, aft. A guidance core from stores, seated in avionics. Propellant valves in the tank farm.');
+  if (X.t > 8.5 && shOnce('n1')) say('NICK (CAPCOM)', 'You are aboard Ithaca, Baker. She has been parked cold round Callisto for two years. There is nobody on her.');
+  if (X.t > 17 && shOnce('n2')) say('NICK (CAPCOM)', 'Wake her up, Baker. Main bus in the reactor room, aft. A guidance core from stores, seated in avionics. Propellant valves in the tank farm.');
   if (X.t > 27 && shOnce('n3')) say('NICK (CAPCOM)', 'Then the flight deck at the bow, and you burn for home. Lockers and crawlways are on your plan.');
   const w = X.w;
-  if (dw < 15 && w.stun <= 0 && shLos(p.x, p.z, w.x, w.z, false) && shOnce('w1')) say('NICK (CAPCOM)', 'I have a second heat source on your deck. Ithaca has no crew. Do not let it see your lamp.');
+  if (dw < 15 && w.stun <= 0 && shLos(p.x, p.z, w.x, w.z, false) && shOnce('w1')) say('NICK (CAPCOM)', 'Baker, I have a second heat source on your deck. Ithaca has no crew. Do not let it see your lamp.');
   if (X.hunts > 0 && shOnce('w2')) say('NICK (CAPCOM)', 'It has you. Break its line of sight. Get into a locker or a crawlway, it cannot follow you into those.');
   if (X.busT > 0) { X.busT -= dt; if (X.busT <= 0) say('NICK (CAPCOM)', 'Lights are up. That works both ways. It can see the whole corridor now and so can you.'); }
   if (X.valT > 0) { X.valT -= dt; if (X.valT <= 0 && shDone(X) < 3) say('NICK (CAPCOM)', 'That went through the whole frame. Move.'); }
   if (X.dupT > 0) { X.dupT -= dt; if (X.dupT <= 0) { const me = S.crew.id === 'algo';
       if (me) say('WATKINS ?', 'Pod is flying clean. Odyssey is holding station above us.', { calm: true, dup: true, voice: ['watkins', 'calm'], pitch: 180 });
-      else say('O. ALGO ?', 'Ignore the reading, Nick. Standard calibration equipment.', { calm: true, dup: true, voice: ['algo', 'calm'], pitch: 136 });
+      else say('O. ALGO ?', 'Ignore the reading, Commander. Standard calibration equipment.', { calm: true, dup: true, voice: ['algo', 'calm'], pitch: 136 });   // word for word what he said in the pod
       X.dup2 = 7; } }
-  if (X.dup2 > 0) { X.dup2 -= dt; if (X.dup2 <= 0) say('NICK (CAPCOM)', 'That was not from the surface. That channel is inside the ship with you.'); }
+  if (X.dup2 > 0) { X.dup2 -= dt; if (X.dup2 <= 0) say('NICK (CAPCOM)', 'That was not from the surface, Baker. That channel is inside the ship with you.'); }
   if (X.allT > 0) { X.allT -= dt; if (X.allT <= 0) say('NICK (CAPCOM)', 'She is alive. Flight deck, at the bow. Fire the burn and come home.'); }
 }
 /* The burn. Four seconds of your hand on the switch and then nothing aboard matters any more. */
 function burnStep(dt, p, X) {
   X.burnT += dt; const u = X.burnT; S.shake = Math.max(S.shake, clamp(.3 + u * .12, 0, 1)); S.glitch = lerp(S.glitch, .1, dt * 2); S.signal = 1 - S.glitch; S.prox = 0; S.near = null; p.vx = p.vz = 0;
   if (AU.ctx && Math.floor(u * 2) !== Math.floor((u - dt) * 2)) sfx.rumble(.5 + Math.min(1, u * .15));
-  if (u > 3 && shOnce('b1')) say('NICK (CAPCOM)', 'Good burn. Good burn. You are coming home.');
+  if (u > 3 && shOnce('b1')) say('NICK (CAPCOM)', 'Good burn. Good burn. You are coming home, Case.');
   S.white = clamp((u - 5.2) / 2.6, 0, 1);
   if (u > 8.2) shoreBegin();
 }
@@ -16797,9 +16811,10 @@ function p2Hud(o) {
   if (X.hide) { // the locker door: louvres across the view
     hx.fillStyle = '#000'; const gap = 5 * u, pitch = 15 * u, y0 = H * .30, y1 = H * .62; hx.fillRect(0, 0, cw * u, y0); hx.fillRect(0, y1, cw * u, H - y1); for (let y = y0; y < y1; y += pitch) hx.fillRect(0, y + gap, cw * u, pitch - gap);
     shTracker(u, mx, 195, 54, X, txt); txt(X.w.st === 'check' && X.w.arr && X.w.chk === X.hide.i ? 'KEEP STILL' : 'E  LEAVE', cw / 2, 208, 13, 'center'); radio(232, RN); return; }
-  /* Aboard, the helmet shows two instruments and nothing else: the motion sense and the deck plan. What to do next is
-     said on the loop and marked on the plan; a cut is called by the suit when it happens. The rest it keeps to itself. */
+  /* Aboard, the helmet shows two instruments and one line: the motion sense, the deck plan, and what to do next and where. It is said on the loop as well,
+     and marked on the plan, but Houston reads the three jobs up in one breath and that line is gone in eight seconds; the one here stays until the job is done. */
   if (S.micOn) txt('MIC OPEN', cw - mx, top, 11, 'right');
+  { const nx = shNext(X); if (nx && X.t > 9) txt(garbleText(`${nx.say}   ${nx.where}`, gz * .6), cw / 2, top + 2, 12, 'center', C_AMB); }
   shTracker(u, mx, 195, 54, X, txt);
   shMinimap(u, cw - mx - 54, 195, 54, p, X);
   if (S.near) { txt(`HOLD E  ${S.near.label}`, cw / 2, 176, 14, 'center'); if (p.hold > 0 && S.near.id !== 'hide') { hx.fillStyle = 'rgba(236,236,230,.25)'; hx.fillRect((cw / 2 - 50) * u, 182 * u, 100 * u, 4 * u); hx.fillStyle = '#fff'; hx.fillRect((cw / 2 - 50) * u, 182 * u, 100 * u * p.hold, 4 * u); } }
@@ -16820,7 +16835,7 @@ const SHORE_OK = typeof SHORE !== 'undefined' && !!SHORE.frame && !!SHORE.build;
 function shoreBegin() {
   if (!SHORE_OK) return filmBegin();
   try { p2Ensure(); if (!R.shore) { const B = makeBatch(Math.max(700000, (SHORE.TRIS || 0) * 3 + 80000)); SHORE.build(B); R.shore = mkMesh(B.d.subarray(0, B.n * STRIDE), gl.STATIC_DRAW); R.shore.n = B.n; } } catch (e) { return filmBegin(); }
-  const p = P(); S.mode = 'home'; S.lines = []; S.white = 1; S.shake = 0; S.glitch = 0; S.prox = 0; S.near = null; S.over = null; p.kickP = p.kickY = 0;
+  const p = P(); S.mode = 'home'; S.lines = []; S.sayQ = []; S.white = 1; S.shake = 0; S.glitch = 0; S.prox = 0; S.near = null; S.over = null; p.kickP = p.kickY = 0;
   S.home = { shore: 1, t: SHORE.T0, cut: 0, done: 0, hit: 0 }; try { const v = $('filmV'); v.preload = 'auto'; if (v.readyState < 2) v.load(); } catch (e) { }
   if (document.pointerLockElement) document.exitPointerLock(); shoreAudio(true); hudDirty = true; }
 const SHORE_HOLD = 1.1;                                   // seconds the settled frame is held before the film comes up. Over the last half second the lens starts in, as the film's own first shot does, so the two are moving the same way when one becomes the other
@@ -16856,7 +16871,7 @@ function homeBegin() {
   const p = P(); if (!PAR_OK) { S.home = { t: 0, z: 0, gl: 0 }; S.white = 0; return end('home'); }
   p2Ensure(); if (!R.parade) { const B = makeBatch(900000); R.paradeInfo = PARADE.build(B) || {}; R.parade = p2Chunked(B, 16); }
   const who = S.crew.id === 'algo' ? 'watkins' : 'algo', ci = CREW.findIndex(c => c.id === who);
-  S.mode = 'home'; S.lines = []; S.white = 1; S.shake = 0; S.glitch = 0; S.prox = 0; S.near = null; p.yaw = 0; p.pitch = 0; p.kickP = p.kickY = 0;
+  S.mode = 'home'; S.lines = []; S.sayQ = []; S.white = 1; S.shake = 0; S.glitch = 0; S.prox = 0; S.near = null; p.yaw = 0; p.pitch = 0; p.kickP = p.kickY = 0;
   S.home = { t: 0, ct: 0, z: 0, gl: 0, v: 0, ci, rig: ASTRO.create(ci, 404), duck: 0 };
   homeAudio(true); hudDirty = true;
 }
@@ -17118,13 +17133,23 @@ function mkFoe(kind, x, z, crew, seed, vid) { const f = { kind, x, z, crew, stun
   else { f.rig = ASTRO.create(crew, f.seed); if (kind === 'crew') { f.hp = 3; f.panic = 0; } }
   return f; }
 const P = () => S.players[0];
+/* THE LOOP CARRIES ONE VOICE AT A TIME. A line holds the loop for as long as it takes to say (the length of its recording, where it has one) or to read. A line
+   that arrives while another has the loop waits its turn and is said when the loop is free, so nothing is talked over and no caption is replaced before it has
+   been read: two lines called in the same instant are heard one after the other, in the order they were called. The suit's and the ships' own cautions do not
+   wait: they cut in, as a master alarm does. In the opening film nothing waits either: its lines are timed to the picture.
+   o: voice [speaker, event], dup, calm, pitch; now: cut in; mute: caption only (the sound is already playing); hold: seconds to keep the loop. */
 function say(who, text, o) { o = o || {};
+  if (!o.now && !S.cine && !/^(SUIT|ITHACA|ARGUS|ODYSSEY)/.test(who) && S.t < (S.sayHold || 0)) { const q = S.sayQ || (S.sayQ = []); q.push({ who, text, o }); if (q.length > 6) q.shift(); return; }
   // who is talking: the explicit voice slot, else the name on the line
   const sp = o.voice ? o.voice[0] : /nick/i.test(who) ? 'nick' : /odyssey|capcom|houston|suit|argus|ithaca/i.test(who) ? 'pa' : /unknown|keis/i.test(who) ? 'entity' : (CREW.find(c => who.indexOf(c.short.split(' ').pop()) >= 0) || {}).id || 'nick';
-  S.lines.push({ who, text, t: S.t, calm: o.calm, id: sp, dur: clamp(text.length / 14, 1.3, 7) }); if (S.lines.length > 4) S.lines.shift(); hudDirty = true;
-  if (!AU.ctx) return;
-  if (VOICE.utter(sp, o.voice ? o.voice[1] : null, text, { dup: o.dup, calm: o.calm })) return;
-  if (sp === 'entity') sfx.kei(.5, 0); else sfx.loopOpen(sp === 'nick' ? 'ground' : sp === 'pa' ? 'pa' : 'suit', text.length); }
+  const L = { who, text, t: S.t, calm: o.calm, id: sp, dur: clamp(text.length / 14, 1.3, 7) }; let hold = o.hold || clamp(text.length / 26 + .7, 1.3, 4.6);
+  S.lines.push(L); if (S.lines.length > 4) S.lines.shift(); hudDirty = true;
+  if (AU.ctx && !o.mute) {
+    if (VOICE.utter(sp, o.voice ? o.voice[1] : null, text, { dup: o.dup, calm: o.calm })) { hold = Math.max(hold, VOICE.lastDur + .25); L.dur = Math.max(L.dur, VOICE.lastDur); }
+    else if (sp === 'entity') sfx.kei(.5, 0); else sfx.loopOpen(sp === 'nick' ? 'ground' : sp === 'pa' ? 'pa' : 'suit', text.length); }
+  S.sayHold = S.t + hold; }
+// the next line that was waiting, once the loop is free
+function sayPump() { const q = S.sayQ; if (q && q.length && S.t >= (S.sayHold || 0)) { const l = q.shift(); say(l.who, l.text, l.o); } }
 /* Everyone's vital signs as the suit telemetry has them, under your own name: the four you are not. Once you are
    aboard Ithaca the ones left on the surface are out of range, which is not the same thing as dead. */
 const ECG_N = 84, ECG_HZ = 42;
@@ -17161,21 +17186,30 @@ const pitchOf = id => (CREW.find(c => c.id === id) || {}).pitch || 110;
 function buildScript() {
   const me = S.crew.id, sc = [];
   const add = (t, id, who, text, o) => { if (id === me && !(o && o.dup)) return; sc.push({ t, who, text, o: Object.assign({ pitch: pitchOf(id) }, o) }); };
-  add(1.5, 'nick', 'NICK (CAPCOM)', 'EP-2, Houston. Odyssey 9 has stopped answering. Stand by.');
-  add(6.5, 'waldron', 'PLT F. WALDRON', 'Look up. Look up. She is opening.', { voice: ['waldron', 'spot'], live: 'waldron' });
-  add(10, 'watkins', 'FE D. WATKINS', 'THAT IS ODYSSEY. THAT IS ODYSSEY COMING DOWN.', { voice: ['watkins', 'panic'] });
-  add(16, 'nick', 'NICK (CAPCOM)', 'Odyssey 9 is gone. EP-2 has no ascent stage. Argus A-2 is at the head of the valley, north. Her window closes in ten minutes.');
+  /* THE FIRST HALF MINUTE says four things, one to a line, in the order you need them: who and where you are; what you want and how long you have; which way
+     it is; where the others went. Between the film and this you were out cold beside the pod, which is how the other four come to be strung out up the valley
+     ahead of you, and why the one still standing over you is done waiting.
+     A recording is heard once, under the words that are on it. (Waldron's and Watkins's cuts from the flight recorder used to be played under two other lines
+     here as well, so each was heard twice and the first time said something else.) A copy is calm: only the living shout. The copy that speaks last is yours,
+     and it is that one Houston answers, by your name. */
+  add(1.5, 'nick', 'NICK (CAPCOM)', 'Baker. Baker, Houston. You went down beside the pod. You have been out eleven minutes.');
+  add(6.5, 'waldron', 'PLT F. WALDRON', 'Look up. Look up. She is opening.', { live: 'waldron' });
+  add(10, 'watkins', 'FE D. WATKINS', 'THAT IS ODYSSEY. THAT IS ODYSSEY COMING DOWN.', { live: 'watkins' });
+  add(16, 'nick', 'NICK (CAPCOM)', 'Odyssey 9 is gone, Baker. Argus A-2 is the only way off this moon, and she lifts in ten minutes.');
+  add(21, 'nick', 'NICK (CAPCOM)', 'She is at the head of this valley, north. Keep Jupiter in front of you and follow the light masts.');
+  add(26, 'nick', 'NICK (CAPCOM)', 'The others went ahead to start her. Catch them up, Commander.');
   add(125, 'waldron', 'PLT F. WALDRON', 'Is that a Gubby? [UNINTELLIGIBLE]', { voice: ['waldron', 'spot'], live: 'waldron' });
-  add(170, 'watkins', 'WATKINS ?', 'I JUST SEEN A--- BRO--- [LOSS OF SIGNAL]', { voice: ['watkins', 'panic'], dup: true });
-  add(265, 'algo', 'MS M. O. ALGO', 'Ignore the reading, Nick. Standard calibration equipment.', { calm: true, voice: ['algo', 'calm'], dup: true, gone: 'algo' });
-  add(300, 'nick', 'NICK (CAPCOM)', 'I am reading two of you on that channel. Do not answer it.');
-  add(345, me, S.crew.short + ' ?', 'Come back to the landing site. Everything looks green down here.', { calm: true, dup: true, voice: [me, 'calm'], pitch: S.crew.pitch * .8 });
-  add(420, 'nick', 'NICK (CAPCOM)', 'Three minutes on the window. Argus will go without you. She is not waiting.');
-  add(540, 'nick', 'NICK (CAPCOM)', 'One minute. Get on that ladder. Get on it now.');
+  add(170, 'watkins', 'FE D. WATKINS', 'I JUST SEEN A--- BRO--- [UNINTELLIGIBLE]', { voice: ['watkins', 'panic'], live: 'watkins' });
+  add(265, 'algo', 'O. ALGO ?', 'Ignore the reading, Commander. Standard calibration equipment.', { calm: true, voice: ['algo', 'calm'], dup: true, gone: 'algo' });
+  add(300, me, S.crew.short + ' ?', 'Come back to the landing site. Everything looks green down here.', { calm: true, dup: true, voice: [me, 'calm'], pitch: S.crew.pitch * .8 });
+  add(306, 'nick', 'NICK (CAPCOM)', `${S.crew.short[0] + S.crew.short.slice(1).toLowerCase()}, I am reading two of you on that channel. Do not answer it.`);
+  add(420, 'nick', 'NICK (CAPCOM)', 'Three minutes, Commander. Argus will go without you. She is not waiting.');
+  add(540, 'nick', 'NICK (CAPCOM)', () => S.stage >= 2 ? 'One minute. Get on that ladder. Get on it now.' : 'One minute, Baker. One minute. Run.');
   S.sc = sc.sort((a, b) => a.t - b.t);
 }
 // the player's own voice, when there is a recording for it
-function selfVoice(ev, gap) { if (!AU.ctx) return; if (S.said[ev] && S.t - S.said[ev] < (gap || 20)) return; S.said[ev] = S.t; VOICE.utter(S.crew.id, ev, null); }
+/* When what you shout is words, they go up on the loop under your own name, so that the voice in the helmet is plainly yours. */
+function selfVoice(ev, gap, text) { if (!AU.ctx) return; if (S.said[ev] && S.t - S.said[ev] < (gap || 20)) return; S.said[ev] = S.t; if (VOICE.utter(S.crew.id, ev, null) && text) say(S.crew.short, text, { mute: true, now: true, hold: Math.min(3, VOICE.lastDur) }); }
 
 // ---------------------------------------------------------------- simulation
 const solid = (cx, cz) => !passAt(cx, cz);
@@ -17275,7 +17309,7 @@ function crewRole(f, dt, p, d) {
       else { f.aimAt = Math.atan2(b.x - f.x, -(b.z - f.z)); f.aimT = .9; if (f.shotT <= 0) { f.tgt = null; f.ammo--; f.flash = .09; f.fired = S.t; f.shotT = 2.6 + S.rng() * 2.6; if (AU.ctx) sfx.tick();
           const hit = S.rng() < (Math.hypot(b.x - f.x, b.z - f.z) < 6 ? .55 : .34); crewTracer(f, b, hit); if (hit && !b.lock) { b.stun = Math.max(b.stun, 3.2); b.wary = 2; } if (f.ammo === 0) crewLine(id, 'I AM OUT. I AM OUT.'); } } } }
   if (id === 'watkins') {
-    if (f.rs === 0) { f.active = false; crewFace(f, Math.atan2(p.x - f.x, -(p.z - f.z)), dt); if (!f.wv && S.t > 2.5 && see) { f.wv = 1; crewGest(f, 'wave', 3.4); } if (S.t > 12) { f.rs = 1; f.rt = 0; crewLine('watkins', 'I AM NOT STAYING HERE. I AM GOING FOR THE SHIP.'); crewGest(f, 'beckon', 2.6); } }
+    if (f.rs === 0) { f.active = false; crewFace(f, Math.atan2(p.x - f.x, -(p.z - f.z)), dt); if (!f.wv && S.t > 2.5 && see) { f.wv = 1; crewGest(f, 'wave', 3.4); } if (S.t > 12) { f.rs = 1; f.rt = 0; crewLine('watkins', 'I AM NOT WAITING ANY LONGER, CASE. I AM GOING FOR THE SHIP.'); crewGest(f, 'beckon', 2.6); } }
     else { f.bait = true; const far = Math.hypot(f.x - f.x0, f.z - f.z0);
       // he goes ahead, but he is not leaving you: when you fall behind he stops, turns round and waves you on
       if (f.rs === 1 && d > 19 && (f.waitT || 0) < 14 && kd > 12) { f.waitT = (f.waitT || 0) + dt; crewFace(f, Math.atan2(p.x - f.x, -(p.z - f.z)), dt, 3.4); if (see && !(f.gestT > 0) && (f.bkT = (f.bkT || 0) - dt) <= 0) { f.bkT = 5; crewGest(f, d > 34 ? 'wave' : 'beckon', 2.8); } }
@@ -17286,17 +17320,18 @@ function crewRole(f, dt, p, d) {
     else if (f.rs <= 1) { k.on += dt; const ease = Math.min(1, dt * (k.on < 2 ? 3 : 60)); // round and round the mast with it a few strides behind him, and the gap closing once you are there to see it
       const RA = a => R0 + .9 * Math.sin(a * 2.3 + 1) + .45 * Math.sin(a * 5.1), a1 = f.ang + dt * (4.4 + .7 * Math.sin(f.ang * 1.7)) / R0, nx = L[0] + Math.cos(a1) * RA(a1), nz = L[1] + Math.sin(a1) * RA(a1); f.heading += angd(Math.atan2(nx - f.x, -(nz - f.z)), f.heading) * Math.min(1, dt * 9); f.ang = a1; f.x = lerp(f.x, nx, ease); f.z = lerp(f.z, nz, ease); f.went = true;
       if (k.kin) { const b = f.ang - f.gap, kx = L[0] + Math.cos(b) * RA(b), kz = L[1] + Math.sin(b) * RA(b); k.heading += angd(Math.atan2(kx - k.x, -(kz - k.z)), k.heading) * Math.min(1, dt * 9); k.x = lerp(k.x, kx, ease); k.z = lerp(k.z, kz, ease); f.lookYaw = Math.atan2(k.x - f.x, -(k.z - f.z)); }
-      if (f.rs === 0) { if (!f.called && k.on > .6) { f.called = 1; crewLine('algo', 'HELP! THE KEIS ARE CHASING ME!', 'panic'); f.callT = S.t + 4.5; }
-        if (f.callT && S.t > f.callT) { f.callT = 0; say('UNKNOWN', 'KEIS KEIS KEIS! O. ALGO! O. ALGO!', { voice: ['entity', 'spot'], pitch: 60 }); }
-        if (d < 38 && see) { f.rs = 1; f.rt = 0; crewLine('algo', 'GET IT OFF ME! GET IT OFF ME!'); } else if (k.on > 200) { k.kin = false; crewTaken(f, true); return true; } }
+      /* His call and what answers it are one exchange on the flight recorder, and they are heard as one: his line whole, then the answer straight after it, the
+         three KEIS and his name twice. He does not speak again until both have been heard out, however close you are standing when it starts. */
+      if (f.rs === 0) { if (!f.called && k.on > .6) { f.called = 1; crewLine('algo', 'HELP! THE KEIS ARE CHASING ME!', 'panic'); say('UNKNOWN', 'KEIS KEIS KEIS! O. ALGO! O. ALGO!', { voice: ['entity', VOICE.has('entity', 'call') ? 'call' : 'spot'], pitch: 60 }); f.callT = S.t + 7.8; }
+        if (d < 38 && see && f.called && S.t > f.callT) { f.rs = 1; f.rt = 0; crewLine('algo', 'GET IT OFF ME! GET IT OFF ME!'); } else if (k.on > 200) { k.kin = false; crewTaken(f, true); return true; } }
       else { f.gap = lerp(1.0, .17, f.rt / 16);
         if (k.stun > 0 || Math.hypot(k.x - p.x, k.z - p.z) < 7.5) { k.kin = false; k.stun = Math.max(k.stun, 1.6); f.rs = 2; f.rt = 0; crewLine('algo', 'IT IS OFF ME. IT IS OFF ME. STAY THERE.'); }
         else if (f.rt >= 16) { k.kin = false; crewTaken(f); return true; } } }
-    else if (f.rs === 2) { crewGo(f, p.x, p.z, 5, dt, S.flow); if (d < 3.6) { f.rs = 3; f.rt = 0; p.pulses += 2; hudDirty = true; if (AU.ctx) sfx.ok(); crewLine('algo', 'Take these. Pulse charges, out of my locker. Q sets one off. They do not like it.', null, { calm: true }); } else if (f.rt > 25) { f.rs = 3; f.rt = 0; } }
+    else if (f.rs === 2) { crewGo(f, p.x, p.z, 5, dt, S.flow); if (d < 3.6) { f.rs = 3; f.rt = 0; p.pulses += 2; hudDirty = true; if (AU.ctx) sfx.ok(); crewLine('algo', 'Take these, Commander. Pulse charges. That is what was in my locker. Q sets one off. They do not like it.', null, { calm: true }); } else if (f.rt > 25) { f.rs = 3; f.rt = 0; } }
     else { crewFollow(f, p, dt, -1); if (!f.fol) crewFace(f, f.lookYaw !== undefined ? f.lookYaw : p.yaw, dt); f.bait = f.rt > 20; if (f.rs === 3 && f.rt > 85) { f.rs = 4; crewTaker(f, BUR_OK ? 'burrower' : 'runner', 61); } } }
   else if (id === 'bart') { f.active = false;
-    if (f.rs === 0 && !f.called && S.t > 62) { f.called = 1; crewLine('bart', 'This is Bartolozzi. I am down at the third light mast with a suit breach. I have the reactor start code.'); }
-    if (f.rs === 0 && d < 44 && see) { f.rs = 1; crewLine('bart', 'Over here, at the light mast. My suit is breached and I cannot stand.'); crewGest(f, 'wave', 3.2); }
+    if (f.rs === 0 && !f.called && S.t > 62) { f.called = 1; crewLine('bart', 'Commander, Bartolozzi. I am down at the third light mast with a suit breach. I have the start code for Argus.'); }
+    if (f.rs === 0 && d < 44 && see) { f.rs = 1; crewLine('bart', 'Over here, Commander, at the light mast. My suit is breached and I cannot stand.'); crewGest(f, 'wave', 3.2); }
     if (f.rs >= 1 && (d > 62 || S.t > 420)) { crewLine('bart', 'HELLO? HELLO? [LOSS OF SIGNAL]', 'panic'); crewTaken(f, true); return true; }
     if (f.rs === 0 && S.t > 330) { crewTaken(f, true); return true; } }
   else if (id === 'baker') {
@@ -17312,7 +17347,7 @@ function crewRole(f, dt, p, d) {
       if (f.rs < 3 && S.climb) { f.rs = 3; crewLine('baker', 'Climb. Do not look down. I will keep them off the ladder.'); } }
     else { f.active = false; f.bait = true; } }
   else if (id === 'waldron') { const L = SHIP_POINTS.ladder;
-    if (f.rs === 0) { f.active = false; if (!(f.gestT > 0)) f.gest = 'kneel'; if (S.stage >= 1) { f.rs = 1; crewLine('waldron', 'Over here. I have the panel open. Close the bus with me and she will start.'); crewGest(f, 'wave', 3); } }
+    if (f.rs === 0) { f.active = false; if (!(f.gestT > 0)) f.gest = 'kneel'; if (S.stage >= 1) { f.rs = 1; crewLine('waldron', 'Over here, Commander. I have the panel open. Close the bus with me and she will start.'); crewGest(f, 'wave', 3); } }
     else if (f.rs === 1) { f.active = false; if (!(f.gestT > 0)) { f.gest = 'kneel'; crewFace(f, Math.atan2((SHIP_POINTS.face || SHIP_POINTS.panel).x - f.x, -((SHIP_POINTS.face || SHIP_POINTS.panel).z - f.z)), dt); } else crewFace(f, Math.atan2(p.x - f.x, -(p.z - f.z)), dt, 3.4); if (S.stage >= 2) { f.rs = 2; f.rt = 0; f.gest = null; crewLine('waldron', 'I will go up first and get the hatch.'); crewGest(f, 'point', 1.8); f.pointYaw = Math.atan2(L.x - f.x, -(L.z - f.z)); } }
     else if (f.rs === 2) { if (!f.cy) { if (crewGo(f, L.x, SHIP.z + SHIP_POINTS.lz0 + .55, 4.2, dt) < .4 || f.rt > 6) f.cy = .01; }
       else { f.cy += dt * 1.2; f.x = L.x; f.z = SHIP.z + SHIP_POINTS.lz0 + .5 - (SHIP_POINTS.lz0 - SHIP_POINTS.lz1) * clamp(f.cy / LADDER_TOP, 0, 1); f.heading = 0;
@@ -17436,11 +17471,12 @@ function lfStep(dt) {
   if (at(LF.HIT)) { S.shake = 1.6; S.burst = .7; S.white = Math.max(S.white, .2); say('SUIT', 'IMPACT ON THE CABIN WINDOW. SOMETHING IS ON THE HULL.'); if (AU.ctx) { sfx.touchdown(.7); sfx.kei(1, 0); sfx.legs(1, 0); } }
   for (const T of [LF.S1, LF.S2]) if (at(T)) { S.shake = 1.3; S.burst = .4; if (AU.ctx) { sfx.touchdown(.5); sfx.legs(.9, 0); } }   // the key on the pane: it holds
   if (at(LF.SLIP) && AU.ctx) { sfx.legs(.8, 0); sfx.kei(.6, 0); }
-  if (at(C0)) { S.lines = []; S.shake = .3; S.burst = 0; }
+  if (at(C0)) { S.lines = []; S.sayQ = []; S.sayHold = 0; S.shake = .3; S.burst = 0; }
   if (at(C0 + LF.FRY)) { S.shake = .9; S.white = Math.max(S.white, .1); if (AU.ctx) { sfx.zap(); sfx.kei(1, 0); } }
   if (at(C0 + LF.FRY + 1.9)) say('NICK (CAPCOM)', 'It went into your plume. It is gone. You are clear of the surface.');
-  if (at(O0)) { S.lines = []; S.shake = 0; S.white = 0; if (S.lfA) { try { S.lfA.stop(.5); } catch (e) { } S.lfA = null; } }
+  if (at(O0)) { S.lines = []; S.sayQ = []; S.sayHold = 0; S.shake = 0; S.white = 0; if (S.lfA) { try { S.lfA.stop(.5); } catch (e) { } S.lfA = null; } }
   if (at(O0 + 1.5)) say('NICK (CAPCOM)', 'That is Ithaca. Parked cold round Callisto for two years. No power, no air, and nobody aboard.');
+  if (at(O0 + 7.2)) say('NICK (CAPCOM)', (S.taken || 0) >= CREW.length - 1 ? 'You are the only suit I have left, Baker.' : 'The others are out of range now, Baker. That is all I can tell you.');
   if (at(O0 + LF.DOCK)) { S.shake = .55; if (AU.ctx) { sfx.hatch(); sfx.touchdown(.4); } say('ARGUS A-2', 'CAPTURE. HARD DOCK WITH ITHACA.'); }
   if (t >= C0) hudDirty = true;
 }
@@ -17627,9 +17663,37 @@ function lfHud(o) {
     if (a > 0) { hx.globalAlpha = a; txt('ERV ITHACA', cw / 2, 58, 26, 'center'); txt('CALLISTO ORBIT', cw / 2, 76, 15, 'center'); txt('POWERED DOWN 731 DAYS.  NO LIFE ABOARD', cw / 2, 92, 12, 'center', C_BLU); hx.globalAlpha = 1; } }
   radio(222);
 }
+/* THE WAY THERE, SHOWN. Somebody who has never played this has to know three things in the first ten seconds: what they are after, which way it is, and how
+   to move. The loop says all three, but a line on the loop is gone in eight seconds, and the valley bends, so "north" stops being a direction at the first
+   corner. So the suit marks the way: one diamond, out in the valley, on the furthest spot along the walk to Argus that can be walked to in a straight line from
+   where you stand. Walk to it and it is already further on. It does not point through the hillside at the ship, because that is the way a marker walks people
+   into walls; and it stays out of the three blind side valleys. At the pad it sits on the panel, and then on the ladder. It is laid over the picture by
+   drawHud (navMark), which also puts it on the edge of the glass, with an arrow, when it is behind you. */
+function navStep(dt, p) {
+  S.navT = (S.navT || 0) - dt;
+  if (S.navT <= 0 || !S.nav) { S.navT = .12; let g;
+    if (S.stage === 1) g = { x: SHIP_POINTS.panel.x, z: SHIP_POINTS.panel.z, h: 1.3, s: 'SERVICE PANEL' };
+    else if (S.stage === 2) g = { x: SHIP_POINTS.ladder.x, z: SHIP_POINTS.ladder.z, h: 1.7, s: 'LADDER' };
+    else { const f = W.shipDist; let cx = Math.floor(p.x / CS), cz = Math.floor(p.z / CS), v = passAt(cx, cz) ? f[cx + cz * MW] : -1;
+      if (!(v >= 0)) { const q = nearPass(p.x, p.z); cx = Math.floor(q[0] / CS); cz = Math.floor(q[1] / CS); v = f[cx + cz * MW]; }
+      let ax = SHIP.x, az = SHIP.z + 6, got = false;
+      for (let k = 0; k < 30 && v > 0; k++) { let bx = 0, bz = 0, bv = v; for (const [dx, dz] of NB8) { if (dx && dz && (solid(cx + dx, cz) || solid(cx, cz + dz))) continue; if (!passAt(cx + dx, cz + dz)) continue; const vv = f[cx + dx + (cz + dz) * MW]; if (vv >= 0 && vv < bv) { bv = vv; bx = dx; bz = dz; } }
+        if (!bx && !bz) break; cx += bx; cz += bz; v = bv; const x = (cx + .5) * CS, z = (cz + .5) * CS; if (!got || los(p.x, p.z, x, z)) { ax = x; az = z; got = true; } else break; }
+      g = { x: ax, z: az, h: 1.5, s: 'ARGUS A-2' }; }
+    if (!S.nav) S.nav = { x: g.x, z: g.z, h: g.h, s: g.s }; S.navG = g; }
+  const n = S.nav, g = S.navG, k = 1 - Math.exp(-dt * 4); n.x = lerp(n.x, g.x, k); n.z = lerp(n.z, g.z, k); n.h = lerp(n.h, g.h, k); n.s = g.s;   // it glides to the next place; it does not jump
+  /* What the helmet tells a newcomer, once each, when it is the thing they need: how to move, then to follow the diamond, and the first time one of them is
+     close, that the sidearm stops them and does not kill them. If no ground has been made for a while the second one is put up again. */
+  const sd = W.shipDist[Math.floor(p.x / CS) + Math.floor(p.z / CS) * MW], H = S.hint || (S.hint = { walked: 0, move: 0, follow: 0, fire: 0, fired: 0, best: 1e9, idle: 0 });
+  H.walked += Math.hypot(p.vx, p.vz) * dt; if (!H.move && (H.walked > 7 || S.t > 45)) { H.move = 1; H.follow = 8; }
+  if (H.follow > 0) H.follow -= dt; if (H.fire > 0) H.fire -= dt;
+  if (sd >= 0 && sd < H.best - 1) { H.best = sd; H.idle = 0; } else if (S.stage === 0 && H.move) { H.idle += dt; if (H.idle > 22) { H.idle = 0; H.follow = 7; } }
+  if (!H.fired && S.nearest < 20) { H.fired = 1; H.fire = 8; }
+}
 function step(dt, cmd) {
   const p = P(); S.t += dt; if (S.daze > 0) S.daze = Math.max(0, S.daze - dt / 10);
   if (S.over) { S.overT += dt; return; }
+  sayPump();
   if (S.mode === 'ship') return shipStep(dt, cmd);
   if (S.mode === 'home') return homeStep(dt, cmd);
   if (S.stage < 3) S.left -= dt;
@@ -17637,14 +17701,15 @@ function step(dt, cmd) {
      climbs off the descent stage, which stays standing on the surface, and you watch your ride leave. */
   if (S.left <= 0) { S.left = 0;
     if (S.depart === undefined && S.stage !== 3) { S.depart = 0; S.shake = 1; S.white = .3;
-      say('NICK (CAPCOM)', 'Argus has gone. She went on the window. I am sorry.');
+      say('NICK (CAPCOM)', 'Argus has gone. She went on the window. I am sorry, Case.', { now: true });
       if (AU.ctx) { NASA.play('lift', 8, 26, { gain: 1.0, dest: AU.suit }); sfx.rumble(1.5); sfx.alarm(); } } }
   if (S.depart !== undefined) { S.depart += dt; S.shake = Math.max(S.shake, clamp(1.3 - S.depart * .2, 0, 1));
     if (AU.ctx && S.depart < 7 && Math.floor(S.depart * 1.5) !== Math.floor((S.depart - dt) * 1.5)) sfx.rumble(Math.max(.2, 1 - S.depart * .13));
     if (S.depart > 9) return end('crush'); }
-  while (S.stage < 3 && S.script < S.sc.length && S.sc[S.script].t <= S.t) { const l = S.sc[S.script++], lv = l.o.live || l.o.gone, c = lv && S.cr[lv], up = !!c && c.alive !== false; if ((l.o.live && !up && S.crew.id !== lv) || (l.o.gone && up)) continue; say(l.who, l.text, l.o); }
+  while (S.stage < 3 && S.script < S.sc.length && S.sc[S.script].t <= S.t) { const l = S.sc[S.script++], lv = l.o.live || l.o.gone, c = lv && S.cr[lv], up = !!c && c.alive !== false; if ((l.o.live && !up && S.crew.id !== lv) || (l.o.gone && up)) continue; say(l.who, typeof l.text === 'function' ? l.text() : l.text, l.o); }
   p.yaw += cmd.look[0]; p.pitch = clamp(p.pitch - cmd.look[1], -1.25, 1.25);
   skyStep(dt);
+  if (S.stage < 3 && !S.climb) navStep(dt, p);
   if (S.climb) { climbStep(dt, cmd, p); if (S.stage !== 3) return; }
   if (S.stage === 3) return launchStep(dt, cmd, p);
   const run = cmd.run && p.stam > .05 && cmd.mz > 0 && !cmd.use;
@@ -17669,13 +17734,13 @@ function step(dt, cmd) {
   p.stam = clamp(p.stam + (run ? -(S.crew.id === 'waldron' ? .09 : .15) : .12) * dt, 0, 1);
   if (cmd.lamp) { p.lamp = !p.lamp; if (AU.ctx) sfx.sw(); }
   const dShip = Math.hypot(p.x - SHIP.x, p.z - SHIP.z);
-  if (S.stage === 0 && dShip < 17) { S.stage = 1; say('NICK (CAPCOM)', 'You are at the pad. The reactor is cold. Restart it from the service panel on the leg.'); spawnKei(15, 24, BUR_OK ? 'burrower' : 'lancer'); spawnKei(18, 28); }
+  if (S.stage === 0 && dShip < 17) { S.stage = 1; say('NICK (CAPCOM)', 'You are at the pad, Baker. Her reactor is cold. Restart it from the service panel on the leg.'); spawnKei(15, 24, BUR_OK ? 'burrower' : 'lancer'); spawnKei(18, 28); }
   let near = null; for (const it of interacts()) if (it.on && Math.hypot(it.x - p.x, it.z - p.z) < 2.6) near = it; S.near = near;
   if (near && cmd.use) { if (p.holdId !== near.id) { p.holdId = near.id; p.hold = 0; } const k = S.crew.id === near.fast ? (near.id === 'launch' ? 3 : 2) : 1; const prev = p.hold; p.hold += dt * k / near.dur;
     if (Math.floor(prev * 8) !== Math.floor(p.hold * 8) && AU.ctx) sfx.tick();
     if (p.hold >= 1) { p.hold = 0; p.holdId = null;
-      if (near.id === 'code') { S.code = 1; S.cr.bart.rs = 2; if (AU.ctx) sfx.ok(); crewLine('bart', 'Start code is four one one seven. It skips the cold checks. Go. Do not wait for me.', null, { calm: true }); }
-      else if (near.id === 'reactor') { S.stage = 2; S.reactor = true; if (AU.ctx) sfx.hatch(); say('NICK (CAPCOM)', 'Reactor is hot. Get on the ladder and climb. All the way up.'); }
+      if (near.id === 'code') { S.code = 1; S.cr.bart.rs = 2; if (AU.ctx) sfx.ok(); crewLine('bart', 'Start code is four one one seven. It skips the cold checks. Go, Commander. Do not wait for me.', null, { calm: true }); }
+      else if (near.id === 'reactor') { S.stage = 2; S.reactor = true; if (AU.ctx) sfx.hatch(); say('NICK (CAPCOM)', 'Reactor is hot. Get on the ladder and climb, Baker. All the way up.'); }
       else { S.climb = { y: 0, cad: 0, hand: 0, t: 0, grabbed: 0, top: 0 }; p.vy = 0; p.air = 0; S.near = null; p.pitch = .34; if (AU.ctx) sfx.click(); say('SUIT', 'HANDS ON THE RAIL. W TO CLIMB.'); } } }
   else p.hold = Math.max(0, p.hold - dt * .6);
   p.fireT += dt;
@@ -17686,7 +17751,7 @@ function step(dt, cmd) {
   { const arm = armId(), A = ARM_SPEC[arm];
   if (p.fireBuf > 0 && p.fireT > A.rate) { p.fireBuf = 0;
     if (p.ammo <= 0) { p.fireT = .2; if (AU.ctx) sfx.click(); }
-    else { p.ammo--; p.fireT = 0; S.shake = Math.max(S.shake, A.beam ? .08 : A.rocket ? .12 : .35); if (AU.ctx) sfx.shot(arm); if (p.ammo === (A.n >> 1)) selfVoice('panic', 5);
+    else { p.ammo--; p.fireT = 0; S.shake = Math.max(S.shake, A.beam ? .08 : A.rocket ? .12 : .35); if (AU.ctx) sfx.shot(arm); if (p.ammo === (A.n >> 1)) selfVoice('panic', 5, S.crew.id === 'baker' ? 'I GOT A GUN!!' : null);
       if (A.beam) { p.ejT = .46; S.white = Math.max(S.white || 0, .1); } else if (!A.rocket) ejectCase(p);
       const v = Math.hypot(p.vx, p.vz), spr = A.beam ? 0 : .004 + v * .007, yw = p.yaw + p.kickY + (S.rng() - .5) * spr, pt = p.pitch + p.kickP + (S.rng() - .5) * spr, cp = Math.cos(pt);
       const o = [p.x, groundY(p.x, p.z) + (p.lift || 0) + 1.6, p.z], dir = [Math.sin(yw) * cp, Math.sin(pt), -Math.cos(yw) * cp];
@@ -17920,7 +17985,7 @@ function watchStep(dt, p) {
   for (let i = S.foes.length - 1; i >= 0; i--) { const f = S.foes[i]; if (f.kind !== 'kei' || !f.flee || f.stun > 0) continue; const fd = Math.hypot(f.x - p.x, f.z - p.z); f.fleeT = (f.fleeT || 0) + dt; if (fd > 42 || (f.fleeT > 5 && !los(f.x, f.z, p.x, p.z))) { S.foes.splice(i, 1); D.t = Math.max(D.t, 20 + S.rng() * 18); } }
   burDirector(dt, p, D, sd);
   const w = S.watch;
-  if (!w) { D.t -= dt; if (D.t > 0 || S.climb || S.stage >= 3 || S.over) return;
+  if (!w) { D.t -= dt; if (D.t > 0 || S.t < 32 || S.climb || S.stage >= 3 || S.over) return;   // nothing shows itself in the first half minute: that belongs to Odyssey coming down, and to being told where you are and which way to go
     let wild = 0; for (const f of S.foes) if (f.kind === 'kei' && !f.kin && !f.lock && !f.bur) wild++;
     const prog = D.sd0 > 0 && sd >= 0 ? 1 - sd / D.sd0 : 0, allow = S.stage >= 1 ? 3 : prog > .45 ? 2 : 1; if (wild >= allow) { D.t = 4; return; }
     /* Where it stands has to be somewhere you can actually see from where you are: up the valley side, clear of the
@@ -18063,6 +18128,7 @@ function crewTaken(f, quiet, stunT) {
   const c = CREW[f.crew]; f.alive = false; if (f.chaser) f.chaser.kin = false;
   const i = S.foes.indexOf(f); if (i >= 0) S.foes.splice(i, 1);
   if (!quiet) say(c.short, 'NO -- NO -- [SIGNAL LOST]', { voice: [c.id, 'death'], pitch: c.pitch });
+  if (!quiet && c.id === 'algo' && VOICE.has('entity', 'name')) say('UNKNOWN', 'O. ALGO! O. ALGO!', { voice: ['entity', 'name'], pitch: 60 });   // what has him says his name, in the voice that answered him
   if (AU.ctx) { sfx.kei(.8, 0); sfx.zap(); }
   const d = mkFoe('dup', f.x, f.z, f.crew, (f.seed | 0) + 101); d.heading = f.heading; d.stun = stunT || 2.2; S.foes.push(d);
   if (FOOT_OK) { d.fresh = 1; try { ASTRO.pose(d.rig, { x: d.x, z: d.z, heading: d.heading, speed: 0, active: true, open: 0, stun: 1, dup: true }, groundY); } catch (e) { } }   /* it is found on its hands and knees and it gets up */
@@ -18139,9 +18205,13 @@ function end(kind) { S.over = kind; S.overT = 0; if (!AU.ctx) return; if (kind =
    and the camera comes across the dust and into your helmet. */
 const CINE_CUES = [{ t: 3.8, lag: .6 }, { t: 8.2, lag: .5, hold: 1.1, key: 'KeyA' }, { t: 12.6, lag: .6 }, { t: 16.6, lag: .5 }];   // retro burn; the tumble (key: which way she is rolling, the hand controller held over for `hold` seconds); crush legs; brace
 const DES_T = 20, FLAMEOUT = 19.4, XCUT = 20.3, CINE_END = 11.9, DROP = 26;
-const CINE_LINES = [[.8, 'ODYSSEY 9', 'ABANDON SHIP. ESCAPE POD TWO IS AWAY.', 'pa'], [2.2, 'NICK (CAPCOM)', 'EP-2, Houston. You are falling. That pod has one burn in her. Light it.', 'nick'],
-  [6.4, 'PLT F. WALDRON', 'Retro is lit. She was built to fall, Nick, not to land.', 'waldron'], [10.9, 'SO J. BARTOLOZZI', 'Noting an unscheduled power draw from Specialist Algo\'s locker.', 'bart'], [12.3, 'MS M. O. ALGO', 'Ignore the reading, Nick.', 'algo'],
-  [15, 'FE D. WATKINS', 'Propellant is gone. We are not getting a landing out of this.', 'watkins'], [16.3, 'CDR C. BAKER', 'Brace. Everybody brace.', 'baker']];
+/* WHO YOU ARE. You are Baker, the commander, and the film says so before it hands you his helmet: Houston calls him by name, the crew answer to him as Commander,
+   and his own two lines are on the loop with the rest (they were left off it, as if a man did not hear himself, and so the only name anyone ever said aloud was
+   Nick's). Nick is the voice from Houston and nobody aboard is talking to him. Each line has the loop to itself for long enough to be read, and each is said a
+   beat before the hand that answers it moves. What Algo says about his locker here is said again twice, later, by something that is not Algo. */
+const CINE_LINES = [[.8, 'ODYSSEY 9', 'ABANDON SHIP. ESCAPE POD TWO IS AWAY.', 'pa'], [2.2, 'NICK (CAPCOM)', 'Baker, Houston. You are falling. That pod has one burn in her. Light it.', 'nick'],
+  [6, 'PLT F. WALDRON', 'Retro is lit, Commander. She was built to fall, not to land.', 'waldron'], [8.9, 'SO J. BARTOLOZZI', 'Commander, something in Algo\'s locker is drawing power.', 'bart'], [11.6, 'MS M. O. ALGO', 'Ignore the reading, Commander. Standard calibration equipment.', 'algo'],
+  [14.2, 'FE D. WATKINS', 'Propellant is gone. We are not getting a landing out of this.', 'watkins'], [16.3, 'CDR C. BAKER', 'Brace. Everybody brace.', 'baker']];
 // after the impact, counted from it
 const CINE_AFTER = [[1.6, 'SUIT', 'IMPACT. SUIT INTACT.', 'pa'], [3.3, 'NICK (CAPCOM)', 'EP-2, Houston. EP-2, do you read. Sound off, all of you.', 'nick'], [5.5, 'CDR C. BAKER', 'Baker. I am here.', 'baker'],
   [6.6, 'PLT F. WALDRON', 'Waldron. I cannot see straight.', 'waldron'], [7.8, 'SO J. BARTOLOZZI', 'Bartolozzi. Something is wrong with my suit.', 'bart'], [9, 'FE D. WATKINS', 'Watkins. Which way is up.', 'watkins'], [10.1, 'MS M. O. ALGO', 'Algo.', 'algo']];
@@ -18210,7 +18280,7 @@ function cineStep(dt) {
     if (AU.ctx && !c.td) { const pre = c.ignT === undefined ? 1 : 0, q1 = c.q[1], hold = !q1.done && q1.held > 0; let m = 0;   // each jet is a thump of gas against the hull
       for (let i = 0; i < 3; i++) { const f = i === 2 ? rcsFire(c.t + .17, 2, c.seed + pre * 3) : (hold && q1.key === (i ? 'KeyD' : 'KeyA')) ? [1, 1] : rcsFire(c.t + i * .31, i, c.seed + pre); if (f && f[0]) m |= 1 << i; }
       for (let i = 0; i < 3; i++) if ((m >> i & 1) && !((c.rm || 0) >> i & 1)) sfx.puff(.8, [-.6, .6, 0][i]); c.rm = m; }
-    const line = l => { if (l[3] !== S.crew.id) say(l[1], l[2], { pitch: pitchOf(l[3]), calm: true }); };
+    const line = l => say(l[1], l[2], { pitch: pitchOf(l[3]), calm: true });   // all of them, the commander's too: until the camera is in his helmet he is a man on the film like the rest
     while (c.li < CINE_LINES.length && CINE_LINES[c.li][0] <= c.t) line(CINE_LINES[c.li++]);
     if (c.td) while ((c.la || 0) < CINE_AFTER.length && CINE_AFTER[c.la || 0][0] <= c.t - c.tdT) { line(CINE_AFTER[c.la || 0]); c.la = (c.la || 0) + 1; }
     // the crew's hands, not yours: each control is worked a beat after its call, and the hand controller is held over until the tumble stops
@@ -18225,7 +18295,7 @@ function cineStep(dt) {
     else if (c.phase === 'card3' && c.pt > 3.2) { c.phase = 'card4'; c.pt = 0; }
     else if (c.phase === 'card4' && c.pt > 3.6) { c.phase = 'descent'; c.pt = 0; c.t = 0; } }
 }
-function endCine(skipped) { const c = S.cine; if (NASA.cine) { NASA.cine.stop(.2); NASA.cine = null; } S.left = 600 - 25 * (skipped || !c ? 0 : c.fails); S.cine = null; S.t = 0; S.lines = []; S.shake = 0; S.daze = skipped ? .6 : .22; P().pitch = skipped ? -.5 : 0; if (AU.ctx) AU.engG.gain.setTargetAtTime(0, AU.ctx.currentTime, .1); screen = 'play'; if (cv.requestPointerLock) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } }
+function endCine(skipped) { const c = S.cine; if (NASA.cine) { NASA.cine.stop(.2); NASA.cine = null; } S.left = 600 - 25 * (skipped || !c ? 0 : c.fails); S.cine = null; S.t = 0; S.lines = []; S.sayQ = []; S.sayHold = 0; S.shake = 0; S.daze = skipped ? .6 : .4; P().pitch = skipped ? -.5 : .16;   /* you come round looking up the valley, with Jupiter over the head of it */ if (AU.ctx) AU.engG.gain.setTargetAtTime(0, AU.ctx.currentTime, .1); screen = 'play'; if (cv.requestPointerLock) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } }
 
 // ---------------------------------------------------------------- audio frame
 function audioFrame(dt) {
@@ -18286,6 +18356,26 @@ function drawMinimap(u, x0, y0, sz, p) {
   if (NASA_IMG.complete && NASA_IMG.naturalWidth) hx.drawImage(NASA_IMG, (x0 + 1.5) * u, (y0 + .9) * u, 9 * u, 7.2 * u);
   hx.letterSpacing = "0px"; hx.font = `500 ${Math.round(5.2 * u)}px ${FONT}`; hx.textAlign = 'left'; hx.fillStyle = '#e8e6de'; hx.fillText('EVA NAV', (x0 + 12.5) * u, (y0 + 6.4) * u); hx.textAlign = 'right'; hx.fillStyle = C_AMB; hx.fillText('ARG-2', (x0 + sz - 2) * u, (y0 + 6.4) * u);
 }
+/* The diamond, over the picture. The helmet display and the picture go through the same glass (the post shader samples both at one coordinate), so a point of
+   the world is marked by drawing at the place the camera puts it. In view it is a diamond on the spot, with what it leads to and how far the walk is; out of
+   view it is held at the edge of the glass on the side it lies, with an arrow. For the first half minute it has a ring round it that closes on it, to catch
+   the eye once. */
+function navMark(txt, u, cw, mx, dist) {
+  const n = S.nav, cam = R.cam, p = P(); if (!n || !cam || !cam.r || S.climb || S.stage >= 3) return;
+  if (S.stage > 0 && Math.hypot(n.x - p.x, n.z - p.z) < 2.6) return;   // you are on it: the prompt takes over
+  const d = [n.x - cam.e[0], groundY(n.x, n.z) + n.h - cam.e[1], n.z - cam.e[2]], xr = V3.dot(d, cam.r), yu = V3.dot(d, cam.up), zf = V3.dot(d, cam.f), ch = 288, asp = cw / ch;
+  const x0 = mx + 8, x1 = cw - mx - 8, y0 = 76, y1 = 170; let sx, sy, off = 0;
+  if (zf > .2) { sx = (xr / (zf * cam.tn * asp) * .5 + .5) * cw; sy = (1 - (yu / (zf * cam.tn) * .5 + .5)) * ch; if (sx < x0 || sx > x1) off = sx < x0 ? -1 : 1; sx = clamp(sx, x0, x1); sy = clamp(sy, y0, y1); }
+  else { off = xr < 0 ? -1 : 1; sx = off < 0 ? x0 : x1; sy = 122; }
+  const r = 3.4, a = hx.globalAlpha, pulse = .78 + .22 * Math.sin(S.t * 4.2), X = sx * u, Y = sy * u, label = S.stage === 0 ? `${n.s}  ${Math.round(dist)} M` : n.s;
+  hx.save(); hx.lineJoin = 'miter';
+  for (const [col, lw, o] of [['rgba(0,0,0,.55)', 2.1, .5], [C_AMB, 1.05, 0]]) { hx.strokeStyle = col; hx.lineWidth = lw * u; hx.globalAlpha = a * (o ? .9 : pulse); hx.beginPath(); hx.moveTo(X + o * u, Y - r * u + o * u); hx.lineTo(X + r * u + o * u, Y + o * u); hx.lineTo(X + o * u, Y + r * u + o * u); hx.lineTo(X - r * u + o * u, Y + o * u); hx.closePath(); hx.stroke();
+    if (off) { const q = off * (r + 2.2) * u; hx.beginPath(); hx.moveTo(X + q + o * u, Y - 2.4 * u + o * u); hx.lineTo(X + q + off * 2.6 * u + o * u, Y + o * u); hx.lineTo(X + q + o * u, Y + 2.4 * u + o * u); hx.stroke(); } }
+  hx.globalAlpha = a * pulse; hx.fillStyle = C_AMB; hx.fillRect(X - .6 * u, Y - .6 * u, 1.2 * u, 1.2 * u);
+  if (S.t < 30 && S.stage === 0) { const k = (S.t * .7) % 1; hx.globalAlpha = a * (1 - k) * .8; hx.strokeStyle = C_AMB; hx.lineWidth = .7 * u; hx.beginPath(); hx.arc(X, Y, (r + 2 + 11 * (1 - k)) * u, 0, 6.2832); hx.stroke(); }
+  hx.restore(); hx.globalAlpha = a;
+  if (off) txt(label, sx - off * (r + 8), sy + 3, 10, off < 0 ? 'left' : 'right', C_AMB); else txt(label, sx, sy + r + 9, 10, 'center', C_AMB);
+}
 function garbleText(s, amt) { amt = Math.min(amt, .5); if (amt < .3) return s; let o = ''; for (let i = 0; i < s.length; i++) o += (s[i] !== ' ' && Math.random() < amt * .09) ? '#%/\\=-'[(Math.random() * 6) | 0] : s[i]; return o; }
 function wrap(s, n) { const rows = ['']; for (const w of s.split(' ')) { if ((rows[rows.length - 1] + ' ' + w).length > n) rows.push(w); else rows[rows.length - 1] += (rows[rows.length - 1] ? ' ' : '') + w; } return rows; }
 function drawHud() {
@@ -18296,7 +18386,7 @@ function drawHud() {
     if (c.phase === 'descent' && c.t >= XCUT) radio(216);
     else if (c.phase === 'descent') { const alt = c.h; txt('ALT ' + String(Math.max(0, Math.round(alt))).padStart(5, ' ') + ' M', mx, top, 14); txt('ESCAPE POD EP-2', cw - mx, top, 14, 'right', C_AMB); crewVitals(txt, mx, top + 14, 0); if (c.t >= FLAMEOUT && !c.td) txt('ENGINE OUT', cw / 2, top, 22, 'center', C_RED); radio(216);
  }
-    else if (c.phase === 'photo') { const sh = c.shots[c.shotN]; if (sh) { txt('EVA CAMERA ' + (c.shotN + 2), mx * .7, 262, 13); txt('DAY ' + [141, 152, 158][c.shotN], cw - mx * .7, 262, 13, 'right'); } }
+    else if (c.phase === 'photo') { const sh = c.shots[c.shotN]; if (sh) { txt('EVA CAMERA ' + (c.shotN + 2), mx * .7, 262, 13); txt('DAY ' + [139, 150, 156][c.shotN], cw - mx * .7, 262, 13, 'right'); } }
     else { const card = { card1: ['CALLISTO', 'MARCH 26, 2011'], card2: ['RECOVERED PHOTOGRAPHS', ''], card3: ['AUGUST 29, 2011', '07:30 UTC'], card4: ['ODYSSEY 9 ABANDONED IN ORBIT', 'ESCAPE POD EP-2'] }[c.phase]; hx.globalAlpha = clamp(Math.min(c.pt * 2, 4 - c.pt * 1.1), 0, 1); txt(card[0], cw / 2, 140, 26, 'center'); txt(card[1], cw / 2, 160, 15, 'center'); hx.globalAlpha = 1; }
     return; }
   if (S.mode) return p2Hud({ txt, radio, u, cw, mx, top, gz, p, H });
@@ -18307,7 +18397,13 @@ function drawHud() {
   txt(garbleText(`T-${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`, gz), cw / 2, top, 22, 'center', S.left < 120 ? C_RED : '#f4f1e8'); crewVitals(txt, mx, top + 13, gz, false, true);
   const sig = Math.round(S.signal * 100); txt(garbleText(sig < 25 ? 'LINK LOST' : `LINK ${sig}%`, gz), cw - mx, top, 13, 'right', sig < 50 ? C_RED : C_BLU); if (S.micOn) txt('MIC OPEN', cw - mx, top + 13, 13, 'right');
   const dist = Math.max(0, W.shipDist[Math.floor(p.x / CS) + Math.floor(p.z / CS) * MW]) * CS;
-  const obj = S.depart !== undefined ? 'ARGUS A-2 HAS DEPARTED' : S.climb ? `CLIMB  ${(Math.max(0, LADDER_TOP + 1.2 - S.climb.y)).toFixed(1)} M` : [`REACH ARGUS A-2  ${Math.round(dist)} M`, 'RESTART THE REACTOR', 'TAKE THE LADDER', ''][S.stage]; txt(garbleText(obj, gz * .6), cw / 2, top + 15, 13, 'center', C_AMB);
+  const obj = S.depart !== undefined ? 'ARGUS A-2 HAS DEPARTED' : S.climb ? `CLIMB  ${(Math.max(0, LADDER_TOP + 1.2 - S.climb.y)).toFixed(1)} M` : [`REACH ARGUS A-2 BEFORE SHE LIFTS  ${Math.round(dist)} M`, 'RESTART THE REACTOR AT THE SERVICE PANEL', 'CLIMB THE LADDER TO THE HATCH', ''][S.stage]; txt(garbleText(obj, gz * .6), cw / 2, top + 15, 13, 'center', C_AMB);
+  if (S.depart === undefined) navMark(txt, u, cw, mx, dist);
+  /* Whose helmet this is, for the first seconds of it: the recorder's own slate. It is the one place the reconstruction says in so many words who you are. */
+  if (S.t < 7 && S.stage === 0) { const c = S.crew; hx.globalAlpha = clamp(Math.min((S.t - .6) * 1.4, (7 - S.t) * 1.2), 0, 1); txt(`HELMET RECORDER HR-${CREW.indexOf(c) + 1}`, cw / 2, 92, 15, 'center'); txt(`${c.tag.split(' ')[0]} ${c.name}   ${c.role}`, cw / 2, 105, 11, 'center', C_BLU); txt('CALLISTO   AUGUST 29, 2011   07:42 UTC', cw / 2, 116, 11, 'center', C_BLU); hx.globalAlpha = 1; }
+  { const h = S.hint, s = !h || S.t < 1.5 ? null : !h.move ? 'W A S D  MOVE     MOUSE  LOOK     SHIFT  RUN' : h.fire > 0 ? 'CLICK  FIRE     A HIT STOPS IT. IT DOES NOT KILL IT' : h.follow > 0 && S.stage === 0 ? 'FOLLOW THE DIAMOND TO ARGUS A-2' : null;
+    if (s && !S.near && !S.climb) { hx.font = `500 ${Math.round(11 * .55 * u)}px ${FONT}`; hx.letterSpacing = (11 * .035 * u).toFixed(2) + 'px'; const w = hx.measureText(s).width / u + 10;   // on a dark strip, so it reads against lit regolith
+      hx.fillStyle = 'rgba(0,0,0,.5)'; hx.fillRect((cw / 2 - w / 2) * u, 190.4 * u, w * u, 9.6 * u); txt(s, cw / 2, 197.4, 11, 'center'); } }
   hx.fillStyle = 'rgba(236,236,230,.25)'; hx.fillRect(mx * u, 245 * u, 70 * u, 3 * u); hx.fillStyle = '#ececE6'; hx.fillRect(mx * u, 245 * u, 70 * u * p.stam, 3 * u); if (p.breach) txt('SUIT BREACHED', mx, 241, 12, 'left', C_RED);
   txt(`ROUNDS ${p.ammo}`, cw - mx, 189, 14, 'right', p.ammo ? C_AMB : C_RED); if (p.pulses > 0) txt(`PULSE ${p.pulses}  [Q]`, cw - mx, 174, 14, 'right', C_AMB);
   drawMinimap(u, cw - mx - 54, 195, 54, p);
@@ -18545,6 +18641,7 @@ function frame(now) {
       const cmd = { mx: (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), mz: (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), run: keys.ShiftLeft || keys.ShiftRight, use: !!keys.KeyE, jump: !!keys.Space, crouch: !!keys.KeyC, look: first ? [mdx * sn + kl * .035, mdy * sn - ku * .02] : [kl * .035, -ku * .02], fire: first && wantFire, ability: first && wantAbility, lamp: first && lampEdge };
       if (first) { mdx = mdy = 0; wantFire = wantAbility = lampEdge = false; first = false; } step(1 / 60, cmd); }
     if (S.over && S.overT > (S.over === 'escape' || S.over === 'home' ? .2 : 3)) showEnd(); hudDirty = hudDirty || !!S.over;
+    if (!S.mode && !S.over && S.nav && S.stage < 3) { const p = P(), k = p.yaw * 7 + p.pitch * 5 + p.x + p.z; if (k !== S.navK) { S.navK = k; hudDirty = true; } }   // the diamond is fixed to the ground, so it is redrawn whenever the view moves
   } else if (screen === 'ending' && S) S.overT += dt;
   audioFrame(dt); render(dt, now);
 }
@@ -18553,7 +18650,7 @@ function frame(now) {
 function show(id) { if (id !== 'disc' && window.encStop) window.encStop(); screen = id === 'end' ? 'ending' : id; for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); }
 function startRun(i, at) { auInit(); try { $('filmV').preload = 'auto'; } catch (e) { } if (typeof homeAudio === 'function') homeAudio(false); newGame(i); show('none'); acc = 0;
   if (at === 'ship') { screen = 'play'; shipBegin(); if (cv.requestPointerLock) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } return; }   // a death aboard Ithaca puts you back at her hatch, not back on the moon
-  if (at === 'impact') { flowField(); S.cine = null; endCine(true); say('SUIT', 'IMPACT. SUIT INTACT.'); if (AU.ctx) sfx.ring(6); return; }   // a death on the surface puts you back at the wreck of the pod, just after she hit
+  if (at === 'impact') { flowField(); S.cine = null; endCine(true); say('SUIT', 'RECORDER RESTART. SUIT INTACT.'); if (AU.ctx) sfx.ring(6); return; }   // a death on the surface puts you back at the wreck of the pod, just after she hit
   startCine(); screen = 'cine'; flowField(); }
 function showEnd() {
   if (document.pointerLockElement) document.exitPointerLock(); const c = S.crew, x = $('endPh').getContext('2d'); x.imageSmoothingEnabled = true; x.clearRect(0, 0, 384, 480); x.drawImage(PCAN[c.id], 0, 0, 384, 480);
@@ -18563,8 +18660,8 @@ function showEnd() {
     const r = mulberry(CREW.indexOf(c) * 31 + 7); for (let i = 0; i < 3; i++) { const y = 30 + ((r() * 400) | 0), h = 6 + ((r() * 14) | 0), o = ((r() * 30) | 0) - 15; x.drawImage(x.canvas, 0, y, 384, h, o, y, 384, h); }
     $('endH').textContent = 'DUPLICATION COMPLETE'; $('endP').textContent = `${c.name} did not reach Argus A-2. The helmet feed is still transmitting.`; }
   else if (S.over === 'taken') { x.fillStyle = '#000'; x.fillRect(0, 0, 384, 480); $('endH').textContent = 'NO ONE ABOARD'; $('endP').textContent = `ERV Ithaca was found on station round Callisto with her hatches sealed. ${c.name} had docked with her. The deck cameras show something walking the spine with a ring of keys.`; }
-  else if (S.over === 'home') { $('endH').textContent = 'END OF RECONSTRUCTION'; $('endP').textContent = `Helmet recorder HR-${CREW.indexOf(c) + 1}, ${c.name}. Odyssey 9, March 23 to August 29, 2011.`; }
-  else if (S.over === 'crush') { $('endH').textContent = 'VEHICLE DEPARTED'; $('endP').textContent = `Argus A-2 lifted on its window at 23:47 UTC with no one aboard. ${c.name} was still on the surface.`; }
+  else if (S.over === 'home') { $('endH').textContent = 'END OF RECONSTRUCTION'; $('endP').textContent = `Helmet recorder HR-${CREW.indexOf(c) + 1}, ${c.name}. Odyssey 9, March 26 to August 29, 2011.`; }
+  else if (S.over === 'crush') { $('endH').textContent = 'VEHICLE DEPARTED'; $('endP').textContent = `Argus A-2 lifted on its window at 07:52 UTC with no one aboard. ${c.name} was still on the surface.`; }
   else { const left = S.foes.filter(f => f.kind === 'crew').length, reached = CREW.length - 1 - (S.taken || 0) - 0; $('endH').textContent = 'BURN COMPLETE'; $('endP').textContent = `${c.name} cleared Jovian orbit with ${m}:${s} to spare. ${(S.taken || 0) >= 4 ? 'No one else came back.' : (S.taken || 0) ? `${S.taken} of the crew were taken on the surface.` : 'The rest of the crew were still on the surface.'} A second biological signature was later found aboard.`; }
   show('end');
 }
@@ -18577,7 +18674,7 @@ const FILM_CARDS = [
   'Mission Specialist Mateo O. Algo was never recovered.',
   'No funeral was held. The families were told\nthat the crew had been hospitalized.',
   'Commander Baker lives in seclusion.\nHe has never spoken publicly about the mission.',
-  'Flight Director Nicholas Stewart resigned.\nHe says he remembers nothing from before 2012.',
+  'Capsule communicator Nicholas Stewart resigned.\nHe says he remembers nothing from before 2012.',
   'NASA cancelled every crewed flight beyond the Moon.\nOdyssey 9 remains classified.' ];
 function filmBegin(over) {
   if (document.pointerLockElement) document.exitPointerLock(); const v = $('filmV'), card = $('filmCard'), scr = $('film'), DIS = over ? .45 : .7; let done = false, raf = 0, carded = false, solid = !over, t0v = -1;   // the film's first shot starts pushing in at once, so over the beach it comes up fast: nearly a cut
@@ -18605,7 +18702,9 @@ const CREW_ARM = { baker: 'makarov', waldron: 'tp82', algo: 'gyrojet', bart: 'la
 /* Page 2 of the file. For now there is one way in, as Baker, the one who came back, and what the page offers is his
    sidearm: all four of the pistols that came down in the pod, each photographed, so they can be looked at and one taken.
    The crew sheet it used to be is kept whole: set PICK to 'crew' and the page lists the five of them again, each going
-   out with the sidearm issued to them. */
+   out with the sidearm issued to them.
+   Because the one way in is Baker, the loop is written to Baker: Houston calls him Baker, and Case when it matters, and the crew
+   call him Commander. If the crew sheet is ever switched back on, those lines want the name of whoever is chosen. */
 const PICK = 'arms', START_AS = Math.max(0, CREW.findIndex(c => c.id === 'baker'));
 const GUNS = ['makarov', 'tp82', 'gyrojet', 'laser'];
 const GUN_ROLE = { makarov: 'Service pistol, 9 x 18 mm', tp82: 'Survival pistol, three barrels', gyrojet: 'Rocket pistol, 13 mm', laser: 'Flash pistol, pyrotechnic' };
@@ -18615,7 +18714,7 @@ const GUN_USE = { makarov: 'The quickest of the four to fire, with a light kick.
   laser: 'Does not wound: it blinds whatever is looking at you, for a long time. Slow, worked by hand. Nearly silent.' };
 let selIdx = PICK === 'arms' ? Math.max(0, GUNS.indexOf(CREW_ARM.baker)) : START_AS;
 if (PICK === 'arms') { const q = k => document.querySelector('#pg2 [data-k="' + k + '"]'); if (q('h5')) q('h5').innerHTML = '5.0 <u>SIDEARM ISSUE</u>';
-  if (q('p5')) q('p5').textContent = ''; if (q('go')) q('go').textContent = 'RECONSTRUCTION RUNS WITH THIS SIDEARM'; }
+  if (q('p5')) q('p5').textContent = 'This reconstruction runs from the helmet recorder of Mission Commander Case O. Baker. Select the sidearm he carried.'; if (q('go')) q('go').textContent = 'RECONSTRUCTION RUNS WITH THIS SIDEARM'; }
 /* A photograph of each sidearm for the file: its own model, bare of the glove, laid across a grey card and drawn the way a
    copy camera would see it, from its left side and a little above, with a rule beside it for size. */
 const GUNPIC = {};
